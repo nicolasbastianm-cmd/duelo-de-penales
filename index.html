@@ -906,7 +906,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.44 · 27 nov 2026';
+const VERSION='7.45 · 29 nov 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -3458,7 +3458,10 @@ function aiZoneAt(t){
   if(ai.dir==null||t<ai.diveAt)return{c:ai.x,hw:0.85+ex*0.5,hmax:1.95};
   const pr=clamp((t-ai.diveAt)/0.42,0,1);
   if(ai.dir===0)return{c:ai.x,hw:0.7,hmax:1.95+0.55*pr};
-  const e=smooth(0,1,pr);return{c:ai.x+ai.dir*(1.6*e+0.75*e),hw:0.4+0.5*e+ex,hmax:1.0+1.35*e};
+  /* 7.45: después de 0,42 s el arquero ya va cayendo y a los 0,72 s está en el suelo: la altura que tapa baja de 2,35 m a 0,6 m.
+     Antes la zona seguía alta para siempre y un tiro al ángulo de arriba contaba como atajado aunque el arquero ya estuviera
+     tirado abajo (lo vio Nicolás el 29-11). */
+  const e=smooth(0,1,pr),land=smooth(0.42,0.72,t-ai.diveAt);return{c:ai.x+ai.dir*(1.6*e+0.75*e),hw:0.4+0.5*e+ex,hmax:(1.0+1.35*e)*(1-land)+0.6*land};
 }
 function kickResolve(){
   const k=S.kick,s=k.shot,R=0.11,X=3.66,Hh=2.44,ax=Math.abs(s.tx),b=k.b;
