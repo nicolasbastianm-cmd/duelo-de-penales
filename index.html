@@ -559,7 +559,7 @@ const EN={
 '¡Comienza la tanda de penales!':'The penalty shootout begins!','Escuchar':'Listen','Gol nuestro':'Our goal','nuestro equipo':'our team','Atajada nuestra':'Our save','¡Qué atajada! ¡Qué manos!':'What a save! What hands!',
 'Uy… gol de ellos.':'Oh… goal for them.','¡Lo atajó el arquero!':'The keeper saved it!','Palo o afuera':'Post or wide','¡Uyyy, por poquito!':'Ohhh, so close!','Penal decisivo':'Deciding penalty',
 '¡Ganamos! ¡A la siguiente ronda!':'We won! On to the next round!','Campeones':'Champions','¡Campeones! ¡La copa es nuestra!':'Champions! The cup is ours!','¡Otra vez será! ¡Vamos de nuevo!':'Next time! Let\'s go again!',
-'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
+'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','De tu país':'Your country','Galaxia':'Galaxy','Diamante':'Diamond','Estelas':'Trails','Clásica':'Classic','Hielo':'Ice','Estrellas':'Stars','Relámpago':'Lightning','Tigre':'Tiger','Con tu bandera':'With your flag','Guantes relámpago':'Lightning gloves','Guantes tigre':'Tiger gloves','Guantes con tu bandera':'Gloves with your flag','Guantes de oro':'Golden gloves','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
 // pulido (7.19)
 'Preparando el estadio…':'Getting the stadium ready…',
 // países (7.17)
@@ -696,7 +696,17 @@ const GLOVES={
   amarillo:{c:'#ffd23f',n:'Amarillos',p:'Guantes amarillos'},
   blanco:{c:'#f6f3e8',n:'Blancos',p:'Guantes blancos',need:{saves:15}},
   verde:{c:'#7ee04a',n:'Verdes',p:'Guantes verdes',need:{saves:35}},
-  rojo:{c:'#ff4d4d',n:'Rojos',p:'Guantes rojos',need:{saves:70}}};
+  rojo:{c:'#ff4d4d',n:'Rojos',p:'Guantes rojos',need:{saves:70}},
+  /* 7.46: guantes con diseño, se compran en la tienda. d: 1 = dedos de otro color, 2 = rayas, 3 = tres franjas (bandera) */
+  rayo:{c:'#ffd23f',c2:'#16181c',d:1,n:'Relámpago',p:'Guantes relámpago',need:{buy:10}},
+  tigre:{c:'#ff8a1f',c2:'#16181c',d:2,n:'Tigre',p:'Guantes tigre',need:{buy:14}},
+  bandera:{c:'#d52b1e',c2:'#ffffff',c3:'#1f3a93',d:3,n:'Con tu bandera',p:'Guantes con tu bandera',need:{buy:18}},
+  oro:{c:'#f2c14e',c2:'#fff4cc',d:2,n:'De oro',p:'Guantes de oro',need:{buy:25}}};
+/* 7.46: colores reales de un guante (los «con tu bandera» toman camiseta, vivos y short del país elegido) */
+function gloveDef(k){const g=GLOVES[k]||GLOVES.amarillo;let o={...g};
+  if(k==='bandera'){const P=PAISES[CFG.pais]||PAISES.chile;o.c=P.c;o.c2=P.c2&&P.c2.toLowerCase()!==P.c.toLowerCase()?P.c2:'#ffffff';o.c3=P.sh&&P.sh.toLowerCase()!==P.c.toLowerCase()?P.sh:P.nc||'#16181c';}
+  o.bg=o.d===3?`linear-gradient(90deg,${o.c} 0 33%,${o.c2} 33% 66%,${o.c3} 66%)`:o.d===2?`repeating-linear-gradient(45deg,${o.c} 0 6px,${o.c2} 6px 10px)`:o.d===1?`linear-gradient(180deg,${o.c2} 0 40%,${o.c} 40%)`:null;return o;}
+const gloveOpt=()=>{const g=gloveDef(CFG.glove);return{glove:g.c,glove2:g.c2||g.c,glove3:g.c3||g.c2||g.c,gd:g.d||0};};
 const STAGES={
   estadio:{n:'Estadio',p:'Estadio',vol:0.04},
   atardecer:{n:'Atardecer',p:'Estadio al atardecer',vol:0.045,need:{saves:20}},
@@ -791,7 +801,7 @@ const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
 const pickW=(list,wf)=>{const tot=list.reduce((s,x)=>s+wf(x),0);let r=Math.random()*tot;for(const x of list){r-=wf(x);if(r<=0)return x;}return list[list.length-1];};
 const D=()=>DIFF[CFG.diff];
 const anyTrophy=()=>Object.values(TROPHIES).some(Boolean);
-function isUnlocked(it){if(!it.need)return true;if(it.need.buy){const o=owned();for(const[k,v]of Object.entries(KITS))if(v===it)return o.includes('kit:'+k);return false;}if(it.need.saves)return S.total>=it.need.saves;if(it.need.trophy)return anyTrophy();return false;}
+function isUnlocked(it){if(!it.need)return true;if(it.need.buy){const o=owned();for(const[k,v]of Object.entries(KITS))if(v===it)return o.includes('kit:'+k);for(const[k,v]of Object.entries(GLOVES))if(v===it)return o.includes('glove:'+k);return false;}if(it.need.saves)return S.total>=it.need.saves;if(it.need.trophy)return anyTrophy();return false;}
 const needText=n=>n.buy?`${n.buy} ★ en la tienda`:n.saves?`${n.saves} puntos`:'Ganar un torneo';
 function unlockedIds(){const o=[];for(const[k,v]of Object.entries(KITS))if(isUnlocked(v))o.push('kit:'+k);
   for(const[k,v]of Object.entries(GLOVES))if(isUnlocked(v))o.push('glove:'+k);for(const[k,v]of Object.entries(STAGES))if(isUnlocked(v))o.push('stage:'+k);return o;}
@@ -906,7 +916,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.45 · 29 nov 2026';
+const VERSION='7.46 · 29 nov 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -1190,7 +1200,7 @@ function usTagHTML(){return (CFG.pais&&PAISES[CFG.pais]?`<img class="flg" src="$
 function swatches(elId,set,name,cur){
   $(elId).innerHTML=Object.entries(set).map(([k,v])=>{const lk=!isUnlocked(v);
     const lab=v.n+(lk?` (se gana con ${needText(v.need)})`:'');
-    return `<label class="swatch${lk?' locked':''}" title="${lab}"><input type="radio" name="${name}" id="${name}-${k}" value="${k}"${lk?' disabled':''}${k===cur?' checked':''} aria-label="${lab}"><span style="background:${v.c}">${lk?LOCK:''}</span></label>`;}).join('');
+    return `<label class="swatch${lk?' locked':''}" title="${lab}"><input type="radio" name="${name}" id="${name}-${k}" value="${k}"${lk?' disabled':''}${k===cur?' checked':''} aria-label="${lab}"><span style="background:${set===GLOVES?(gloveDef(k).bg||v.c):v.c}">${lk?LOCK:''}</span></label>`;}).join('');
 }
 function renderLocker(){
   if(!isUnlocked(KITS[CFG.kit]))CFG.kit='naranjo';if(!isUnlocked(GLOVES[CFG.glove]))CFG.glove='amarillo';if(!isUnlocked(STAGES[CFG.stage]))CFG.stage='estadio';
@@ -1410,7 +1420,7 @@ function duoModels(who){
   if(!who){if(GL.duoAlt){const a=GL.duoAlt;a.s.visible=a.k.visible=false;GL.meS=a.s0;GL.rivK=a.k0;}return;}
   if(!GL.duoAlt||GL.duoAlt.s0.parent!==GL.scene){const kit=KITS[CFG.kit],r=curRival(),me=meLook();
     const s=makeReal({tat:[1,0],boots:BOOTS[4],...rivKitP(r),num:10,name:S.tour.n2,numColor:'#ffffff',skin:r.skin,hair:r.hair,height:1.85});
-    const k=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,glove:GLOVES[CFG.glove].c,num:CFG.num,numColor:kit.t,height:1.92});
+    const k=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,numColor:kit.t,height:1.92});
     s.visible=k.visible=false;GL.scene.add(s);GL.scene.add(k);GL.duoAlt={s,k,s0:GL.meS,k0:GL.rivK};}
   const a=GL.duoAlt;for(const m of[a.s,a.k,a.s0,a.k0])m.visible=false;
   GL.meS=who==='us'?a.s0:a.s;GL.rivK=who==='us'?a.k0:a.k;
@@ -2334,7 +2344,7 @@ function grassMaterial(map){
   return m;
 }
 function ballTexture(){
-  const BP=BALLS[CFG.ball]||BALLS.clasico;
+  const BP=ballDef(CFG.ball);
   const w=1024,h=512,c=cnv(w,h),x=c.getContext('2d'),id=x.createImageData(w,h),d=id.data;
   // 32 gajos: 12 pentágonos (de color) en los vértices del icosaedro y 20 hexágonos (claros) en sus caras, con costuras
   const CEN=ICO.map(v=>v.slice());for(let a=0;a<ICO.length;a++)for(let b=a+1;b<ICO.length;b++)for(let e=b+1;e<ICO.length;e++){const A=ICO[a],B=ICO[b],E=ICO[e],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
@@ -2626,7 +2636,7 @@ function meLook(){const c=PEINADOS[CFG.cut]||PEINADOS.normal,b=BARBAS[CFG.beard]
 function glBuildPlayers(){
   const sc=GL.scene;if(GL.duoAlt){const a=GL.duoAlt;for(const m of[a.s,a.k,a.s0,a.k0])sc.remove(m);GL.meS=a.s0;GL.rivK=a.k0;GL.duoAlt=null;}if(GL.rivPool){for(const m of GL.rivPool)sc.remove(m);GL.rivPool=null;}if(GL.usPool){for(const m of GL.usPool)sc.remove(m);GL.usPool=null;}for(const k of['meK','meS','rivS','rivK']){if(GL[k]){sc.remove(GL[k]);if(!GL[k].userData.real)disposeTree(GL[k]);}}
   if(GL.charGLB){const kit=KITS[CFG.kit],r=curRival(),me=meLook();
-    GL.meK=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,legTat:me.legTat,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,glove:GLOVES[CFG.glove].c,num:CFG.num,name:CFG.name,numColor:kit.t,height:1.9});
+    GL.meK=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,legTat:me.legTat,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,name:CFG.name,numColor:kit.t,height:1.9});
     GL.meS=makeReal({...me,capt:true,boots:BOOTS[(CFG.num||1)%BOOTS.length],...usKitP(),num:CFG.num,name:CFG.name,height:1.85});
     GL.rivS=makeReal({tat:[0,1],legTat:-1,head:HEAD_IDS[((r.code||'A').charCodeAt(1)||0)%HEAD_IDS.length],beard:[0.95,0.6,0.95][((r.code||'A').charCodeAt(1)||0)%3],boots:BOOTS[3],...rivKitP(r),num:9,name:apellido(r.pais,9),skin:r.skin,hair:r.hair,height:2.0});
     GL.rivK=makeReal({head:HEAD_IDS[((r.code||'A').charCodeAt(2)||1)%HEAD_IDS.length],style:7,c2:col(r.gk,0.5),beard:0.85,pants:true,cap:null,/* 7.32: sin gorra (se veía cuadrada) */shirt:r.gk,shorts:'#1b1f26',socks:r.gk,glove:'#f6f3e8',num:1,skin:r.gkSkin,hair:r.gkHair,height:1.92});
@@ -2642,7 +2652,7 @@ function glBuildPlayers(){
       m.userData.num=num;m.visible=false;GL.usPool.push(m);}
     for(const k of['meK','meS','rivS','rivK'])sc.add(GL[k]);for(const m of GL.rivPool)if(m!==GL.rivS)sc.add(m);for(const m of GL.usPool)if(m!==GL.meS)sc.add(m);glBuildExtras();return;}
   const kit=KITS[CFG.kit],r=curRival(),plate=()=>plateTexture(CFG.name,CFG.num,kit.t);
-  GL.meK=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:col(kit.c,0.45),socks:kit.c,band:col(kit.c,0.45),hair:'#3a2414',glove:GLOVES[CFG.glove].c,keeper:true,plate:plate()});GL.meK.scale.setScalar(1.17);
+  GL.meK=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:col(kit.c,0.45),socks:kit.c,band:col(kit.c,0.45),hair:'#3a2414',...gloveOpt(),keeper:true,plate:plate()});GL.meK.scale.setScalar(1.17);
   GL.meS=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:'#f3f2ec',socks:kit.c,band:'#f3f2ec',hair:'#3a2414',plate:plate(),sole:kit.c});GL.meS.scale.setScalar(1.12);
   GL.rivS=makePlayer({shirt:r.color,trim:col(r.color,0.5),shorts:r.shorts,socks:'#f3f2ec',band:r.color,hair:'#1f1a16',skin:'#c99068'});GL.rivS.scale.setScalar(1.35);
   GL.rivK=makePlayer({shirt:r.gk,trim:col(r.gk,0.5),shorts:'#1b1f26',socks:r.gk,band:'#1b1f26',hair:'#2a1a10',glove:'#f6f3e8',keeper:true,skin:'#e0aa82'});GL.rivK.scale.setScalar(1.17);
@@ -2740,7 +2750,7 @@ function glSync(dt){
   const sk=CFG.stage;if(GL.adTex&&GL.adFont!==(G.fontsOk||0)){GL.adFont=G.fontsOk||0;drawAds(GL.adTex.image);GL.adTex.needsUpdate=true;}if(GL.stageKey!==sk){GL.stageKey=sk;glBuildStage();GL.pKey=null;}
   const pk=[CFG.kit,CFG.pais,CFG.design,CFG.cut,CFG.beard,CFG.tat,CFG.glove,CFG.name,CFG.num,G.fontsOk||0,curRival().code].join('|');if(GL.pKey!==pk){GL.pKey=pk;glBuildPlayers();}
   if(!GL.ball)glBuildBall();
-  {const bk=CFG.ball||'clasico';if(GL.ballKey!==bk){if(GL.ballKey!=null){GL.ball.material.map=ballTexture();GL.ball.material.needsUpdate=true;}GL.ballKey=bk;}}
+  {const bk=(CFG.ball||'clasico')+(CFG.ball==='pais'?CFG.pais:'');if(GL.ballKey!==bk){if(GL.ballKey!=null){GL.ball.material.map=ballTexture();GL.ball.material.needsUpdate=true;}GL.ballKey=bk;}}
   GL.kview=S.turn==='kick';GL.introOn=S.phase==='intro';
   if(GL.introOn){const E=introEnt(),c=GL.camI;
     if(S.introT<E){const t=S.introT;c.position.set(-17.2+0.5*t,1.15+0.1*t,49.9);c.lookAt(-30.5+2.3*t,1.25,52.5);}
@@ -2771,12 +2781,21 @@ function glSync(dt){
   if(GL.kFov0){const tf=GL.kFov0*(S.press&&S.turn==='kick'?0.86:1);if(Math.abs(GL.camK.fov-tf)>0.05){GL.camK.fov+=(tf-GL.camK.fov)*Math.min(1,dt*3);GL.camK.updateProjectionMatrix();}}
   GL.grade.uniforms.time.value=S.time%10;
 }
+function hsl2rgb(h,s,l){const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return`${Math.round(f(0)*255)},${Math.round(f(8)*255)},${Math.round(f(4)*255)}`;}
 function drawTrail3(){
   if(reduce||!GL.trail.length)return;const n=GL.trail.length,pw=GL.kview?(S.kick&&S.kick.shot&&S.kick.shot.p>0.8):S.ball.power;
   /* 7.27: cinta continua que se afina hacia atrás (antes eran puntos sueltos); dorada en los tiros potentes */
+  const tk=CFG.trail&&TRAILS[CFG.trail]&&isOwned('trail:'+CFG.trail)?CFG.trail:'clasica';
   const rgb=pw?'255,214,90':'255,255,255';ctx.lineCap='round';
-  for(let i=1;i<n;i++){const a=GL.trail[i-1],b=GL.trail[i],q=i/n;ctx.strokeStyle=`rgba(${rgb},${q*(pw?0.55:0.32)})`;ctx.lineWidth=Math.max(1,b.r*2*(0.25+0.7*q));
+  /* 7.46: color de cada tramo según la estela elegida (q: 0 cola → 1 cabeza) */
+  const col=(q,i)=>tk==='fuego'?`255,${Math.round(60+170*q)},${Math.round(20+60*q)}`:tk==='hielo'?`${Math.round(140+115*q)},${Math.round(225+30*q)},255`:
+    tk==='arcoiris'?hsl2rgb((i*28+S.time*240)%360,0.9,0.6):rgb;
+  const al=tk==='clasica'?(pw?0.55:0.32):(pw?0.85:0.7),wd=tk==='clasica'?1:1.35;
+  for(let i=1;i<n;i++){const a=GL.trail[i-1],b=GL.trail[i],q=i/n;ctx.strokeStyle=`rgba(${col(q,i)},${tk==='clasica'?q*al:al*Math.min(1,q*(1-q)*3.2)})`; /* las de color se apagan en la punta para no tapar el balón */ctx.lineWidth=Math.max(1,b.r*2*(0.25+0.7*q)*wd);
     ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  if(tk==='estrellas'){ctx.fillStyle='rgba(255,226,110,0.95)';for(let i=1;i<n;i+=2){const b=GL.trail[i],q=i/n,r=Math.max(2,b.r*(0.5+0.9*q)),w=r*0.32,ph=S.time*6+i;
+    ctx.save();ctx.translate(b.x+Math.sin(ph)*b.r*0.6,b.y+Math.cos(ph)*b.r*0.6);ctx.rotate(ph*0.3);ctx.globalAlpha=q;ctx.beginPath();
+    for(let j=0;j<8;j++){const rr=j%2?w:r,an=j*Math.PI/4;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}ctx.closePath();ctx.fill();ctx.restore();}}
 }
 
 /* ---------- Estadio 3D: tribunas escalonadas, hinchada, techo, pantallas y carteles LED ---------- */
@@ -3146,11 +3165,11 @@ function headBeard(base,geo,beard,mus){
 function skinMaterial(base,geo,o){
   const m=base.clone(),T=THREE;if(o.skin)m.color.set(o.skin);const hd=o.head&&GL.heads&&GL.heads[o.head]?HEADS[o.head]:null;if(hd){m.color.setRGB(hd[0],hd[1],hd[2]);o=Object.assign({},o,{beard:0,mus:0,band:null});}
   const bb=geo.boundingBox||(geo.computeBoundingBox(),geo.boundingBox),sz=bb.max.clone().sub(bb.min);
-  const U={sb0:{value:bb.min.clone()},sb1:{value:new T.Vector3(1/(sz.x||1),1/(sz.y||1),1/(sz.z||1))},sbe:{value:new T.Vector2(o.beard||0,o.mus||0)},sbd:{value:new T.Vector4(o.band?1:0,o.pants?1:0,hd?0.825:9,0)},spc:{value:new T.Color(o.pants?o.shorts:'#000000')},sgl:{value:new T.Color(o.glove||'#000000')},sgf:{value:new T.Vector2(o.glove?1:0,o.glove?85:0)},slt:{value:(o.skin||hd)?new T.Vector3(1,0.93,0.86):new T.Vector3(1,0.88,0.78)},ssc:{value:new T.Vector4(0,0,0,0)},slg:{value:o.legTat||0},sbc:{value:new T.Color(o.band===true?'#f4f4f0':(o.band||'#f4f4f0'))}};
+  const U={sb0:{value:bb.min.clone()},sb1:{value:new T.Vector3(1/(sz.x||1),1/(sz.y||1),1/(sz.z||1))},sbe:{value:new T.Vector2(o.beard||0,o.mus||0)},sbd:{value:new T.Vector4(o.band?1:0,o.pants?1:0,hd?0.825:9,0)},spc:{value:new T.Color(o.pants?o.shorts:'#000000')},sgl:{value:new T.Color(o.glove||'#000000')},sg2:{value:new T.Color(o.glove2||o.glove||'#000000')},sg3:{value:new T.Color(o.glove3||o.glove||'#000000')},sgd:{value:o.gd||0},sgf:{value:new T.Vector2(o.glove?1:0,o.glove?85:0)},slt:{value:(o.skin||hd)?new T.Vector3(1,0.93,0.86):new T.Vector3(1,0.88,0.78)},ssc:{value:new T.Vector4(0,0,0,0)},slg:{value:o.legTat||0},sbc:{value:new T.Color(o.band===true?'#f4f4f0':(o.band||'#f4f4f0'))}};
   if(o.scalp&&!hd){const hc=(o.skin?new T.Color(o.skin):new T.Color(1,1,1)).multiply(new T.Color().setRGB(SKIN_BASE[0],SKIN_BASE[1],SKIN_BASE[2]));U.ssc.value.set(hc.r,hc.g,hc.b,o.scalp);} // el cuero cabelludo del modelo viene pintado oscuro: se aclara hacia el tono de piel para que parezca pelo al ras
   m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);
     sh.vertexShader='uniform vec3 sb0,sb1;uniform vec2 sgf;varying vec3 vSk;varying float vSkN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vSk=(position-sb0)*sb1;vSkN=objectNormal.y;if(sgf.x>0.5&&abs(vSk.x-0.5)>0.386)transformed+=normalize(objectNormal)*sgf.y;');
-    sh.fragmentShader='uniform vec2 sbe,sgf;uniform vec4 sbd,ssc;uniform float slg;uniform vec3 spc,sbc,sgl,slt;varying vec3 vSk;varying float vSkN;\n'+sh.fragmentShader.replace('#include <map_fragment>',`if(vSk.y>sbd.z)discard;
+    sh.fragmentShader='uniform vec2 sbe,sgf;uniform vec4 sbd,ssc;uniform float slg;uniform vec3 spc,sbc,sgl,slt,sg2,sg3;uniform float sgd;varying vec3 vSk;varying float vSkN;\n'+sh.fragmentShader.replace('#include <map_fragment>',`if(vSk.y>sbd.z)discard;
      #include <map_fragment>
      {float ax=abs(vSk.x-0.5),topY=0.8690+ax*0.32,by=vSk.y,zf=smoothstep(0.56,0.66,vSk.z);
       float jaw=smoothstep(topY+0.003,topY-0.004,by)*smoothstep(0.8385,0.8445,by)*zf;
@@ -3178,11 +3197,15 @@ function skinMaterial(base,geo,o){
       diffuseColor.rgb=mix(diffuseColor.rgb,spc,pnt);
       if(sgf.x>0.5&&ax>0.386){ // guantes de arquero: dorso del color del guante, palma de látex clara, correa oscura en la muñeca
         float palm=smoothstep(-0.05,-0.35,vSkN),Lg=dot(diffuseColor.rgb,vec3(0.3333));
-        vec3 gc=mix(sgl,vec3(0.93,0.93,0.90),palm*0.92);
+        vec3 gb=sgl; /* 7.46: diseño del dorso (los dedos van más afuera que 0,43) */
+        if(sgd>0.5&&sgd<1.5)gb=mix(sgl,sg2,smoothstep(0.428,0.436,ax));
+        else if(sgd>1.5&&sgd<2.5)gb=mix(sgl,sg2,step(0.62,fract(vSk.z*9.0+ax*25.0)));
+        else if(sgd>2.5)gb=ax<0.414?sgl:ax<0.428?sg2:sg3;
+        vec3 gc=mix(gb,vec3(0.93,0.93,0.90),palm*0.92);
         gc*=1.0-(1.0-palm)*smoothstep(0.425,0.435,ax)*step(0.55,fract(vSk.z*7.0))*0.16;
         gc=mix(gc,vec3(0.09,0.10,0.12),1.0-smoothstep(0.399,0.403,ax));
         diffuseColor.rgb=gc*clamp(0.62+Lg*0.75,0.7,1.08);}}`);};
-  m.customProgramCacheKey=()=>'skin6';return m;
+  m.customProgramCacheKey=()=>'skin7';return m;
 }
 const SKIN_BASE=[0.53,0.31,0.225]; // color medio de la piel del modelo (para el brazo de manga corta)
 const BOOTS=['#16181c','#f4f4ef','#e6f23c','#ff4a3d','#2f7bff','#16181c','#ff8a1f'];
@@ -3808,7 +3831,7 @@ function glBuildExtras(){
     {const hd=ar.userData.B.RightHand;if(hd){const fl=new THREE.Group(),st=mesh(new THREE.CylinderGeometry(0.9,0.9,46,8),M('#d8d8d8'),false);st.position.y=20;fl.add(st);
       const pn=new THREE.Mesh(new THREE.PlaneGeometry(26,19),new THREE.MeshBasicMaterial({color:'#ffd23f',side:THREE.DoubleSide}));pn.position.set(13,33,0);fl.add(pn);hd.add(fl);}}
     GL.wkThem=still(makeReal({head:HEAD_IDS[((r.code||'A').charCodeAt(2)||1)%HEAD_IDS.length],style:7,c2:col(r.gk,0.5),beard:0.85,pants:true,cap:null,/* 7.32: sin gorra (se veía cuadrada) */shirt:r.gk,shorts:'#1b1f26',socks:r.gk,glove:'#f6f3e8',num:1,skin:r.gkSkin,hair:r.gkHair,height:1.92}),20.16,0.15,-1.08,0.9);
-    GL.wkUs=still(makeReal({cut:meLook().cut,beard:meLook().beard,mus:meLook().mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,glove:GLOVES[CFG.glove].c,num:CFG.num,numColor:kit.t,height:1.9}),20.16,0.15,-1.08,1.6);
+    GL.wkUs=still(makeReal({cut:meLook().cut,beard:meLook().beard,mus:meLook().mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,numColor:kit.t,height:1.9}),20.16,0.15,-1.08,1.6);
     // camarógrafos de TV detrás de cada cámara, de cuerpo entero
     for(const sd of[-1,1])still(makeReal({head:sd<0?'c28':'josh',style:0,pants:true,shirt:sd<0?'#3a4250':'#2f5d46',shorts:'#1b1f26',socks:'#1b1f26',skin:sd<0?'#c99a78':'#8d5524',hair:'#1b130d',height:1.76}),sd*5.12,-4.2,-sd*0.3,sd<0?0.4:1.3);
     GL.scene.add(sg);GL.sideGrp=sg;}
@@ -4509,17 +4532,35 @@ const BALLS={
   oceano:{n:'Océano',base:[235,250,255],acc:[[20,120,200],[30,190,200],[10,50,110]],need:{buy:6}},
   noche:{n:'Noche',base:[38,41,50],acc:[[255,210,63],[255,255,255],[255,90,78]],need:{buy:8}},
   arcoiris:{n:'Arcoíris',base:[255,255,255],acc:[[230,40,50],[255,150,20],[255,215,40],[40,180,90],[40,120,220],[140,80,220]],need:{buy:10}},
-  oro:{n:'De oro',base:[250,214,100],acc:[[170,120,25],[205,160,45],[140,95,15]],need:{buy:15}}};
+  oro:{n:'De oro',base:[250,214,100],acc:[[170,120,25],[205,160,45],[140,95,15]],need:{buy:15}},
+  pais:{n:'De tu país',base:[255,255,252],acc:[[213,43,30],[31,58,147]],need:{buy:12}}, /* 7.46: colores de la bandera de CFG.pais (ballDef) */
+  galaxia:{n:'Galaxia',base:[34,22,70],acc:[[255,90,200],[80,220,255],[255,255,255]],need:{buy:20}},
+  diamante:{n:'Diamante',base:[225,245,255],acc:[[120,200,240],[190,205,220],[60,130,200]],need:{buy:30}}};
+const hexRgb=h=>{h=h.replace('#','');return[0,2,4].map(i=>parseInt(h.substr(i,2),16));};
+/* 7.46: el balón «De tu país» toma los colores de la camiseta y la bandera del país elegido (sin repetir el blanco de la base) */
+function ballDef(k){const B=BALLS[k]||BALLS.clasico;if(k!=='pais')return B;const P=PAISES[CFG.pais]||PAISES.chile;
+  const cs=[P.c,P.sh,P.c2,P.nc,P.t].filter(Boolean).map(hexRgb).filter(c=>c[0]+c[1]+c[2]<690);const u=[];for(const c of cs)if(!u.some(q=>Math.abs(q[0]-c[0])+Math.abs(q[1]-c[1])+Math.abs(q[2]-c[2])<60))u.push(c);
+  return{...B,acc:u.length?u:B.acc};}
+/* 7.46: estelas del balón (se compran en la tienda). La clásica es blanca, y dorada en los tiros potentes. */
+const TRAILS={
+  clasica:{n:'Clásica'},
+  fuego:{n:'Fuego',need:{buy:8}},
+  hielo:{n:'Hielo',need:{buy:10}},
+  arcoiris:{n:'Arcoíris',need:{buy:14}},
+  estrellas:{n:'Estrellas',need:{buy:18}}};
 const CEL_SHOP={puno:{n:'El puño',i:'✊',need:{buy:4}},rodillas:{n:'La voltereta',i:'🤸',need:{buy:6}},avion:{n:'El baile',i:'🕺',need:{buy:8}}};
 function owned(){try{return JSON.parse(lsGet('penales-compras','[]'))||[];}catch(e){return[];}}
 const isOwned=id=>owned().includes(id);
 const spent=()=>parseInt(lsGet('penales-gastadas','0'),10)||0,balance=()=>Math.max(0,getStars()-spent());
 function addStars(n){if(n>0)lsSet('arquerito-estrellas',String(getStars()+n));}
+const TRAIL_BG={fuego:'linear-gradient(90deg,#ff3c14 0,#ffb43c 70%,#fff3b0)',hielo:'linear-gradient(90deg,#8ce1ff 0,#e6fbff 75%,#fff)',arcoiris:'linear-gradient(90deg,#e6283c,#ff9614,#ffd728,#28b45a,#2878dc,#8c50dc)',estrellas:'radial-gradient(circle at 70% 40%,#ffe26e 0 14%,transparent 16%),radial-gradient(circle at 30% 65%,#ffe26e 0 10%,transparent 12%),#1b2a4a'};
 function shopItems(){
   const it=[];
   for(const[k,v]of Object.entries(KITS))if(v.need&&v.need.buy)it.push({id:'kit:'+k,cat:'Camisetas',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${v.c}"></i>`,eq:()=>{CFG.kit=k;},on:()=>CFG.kit===k});
-  for(const[k,v]of Object.entries(BALLS))if(v.need)it.push({id:'ball:'+k,cat:'Balones',n:v.n,price:v.need.buy,
-    vis:`<i class="tv ball" style="background:radial-gradient(circle at 30% 30%,rgb(${v.acc[0]}) 0 17%,transparent 18%),radial-gradient(circle at 72% 40%,rgb(${v.acc[1%v.acc.length]}) 0 15%,transparent 16%),radial-gradient(circle at 45% 76%,rgb(${v.acc[2%v.acc.length]}) 0 16%,transparent 17%),rgb(${v.base})"></i>`,eq:()=>{CFG.ball=k;},on:()=>CFG.ball===k});
+  for(const[k,v0]of Object.entries(BALLS))if(v0.need){const v=ballDef(k);it.push({id:'ball:'+k,cat:'Balones',n:v.n,price:v.need.buy,
+    vis:`<i class="tv ball" style="background:radial-gradient(circle at 30% 30%,rgb(${v.acc[0]}) 0 17%,transparent 18%),radial-gradient(circle at 72% 40%,rgb(${v.acc[1%v.acc.length]}) 0 15%,transparent 16%),radial-gradient(circle at 45% 76%,rgb(${v.acc[2%v.acc.length]}) 0 16%,transparent 17%),rgb(${v.base})"></i>`,eq:()=>{CFG.ball=k;},on:()=>CFG.ball===k});}
+  for(const[k,v]of Object.entries(TRAILS))if(v.need)it.push({id:'trail:'+k,cat:'Estelas',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${TRAIL_BG[k]}"></i>`,eq:()=>{CFG.trail=k;},on:()=>CFG.trail===k});
+  for(const[k,v0]of Object.entries(GLOVES))if(v0.need&&v0.need.buy){const v=gloveDef(k);it.push({id:'glove:'+k,cat:'Guantes',n:v.n,price:v0.need.buy,vis:`<i class="tv" style="background:${v.bg||v.c}"></i>`,eq:()=>{CFG.glove=k;},on:()=>CFG.glove===k});}
   for(const[k,v]of Object.entries(CEL_SHOP))it.push({id:'cel:'+k,cat:'Festejos',n:v.n,price:v.need.buy,vis:`<i class="tv emo">${v.i}</i>`});
   return it;
 }
