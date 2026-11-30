@@ -217,6 +217,7 @@ h1.lkt .emb{flex:none;width:1.8em;height:1.07em;margin:0 -.1em .4em;background:u
 .vb:disabled{opacity:.35;cursor:not-allowed}
 .vmsg{color:var(--sun)}
 .bal{color:var(--sun);margin-left:8px}
+.shopHint{color:var(--sun)}.shopHint:empty{display:none}
 #shopList h3{margin:12px 0 6px;font-size:15px;text-align:left;opacity:.85}
 /* 7.47: el saldo de estrellas queda fijo arriba al bajar por la tienda, y «Listo» fijo abajo (Nicolás, 29-11) */
 #shop .shopHead{position:sticky;top:-12px;z-index:3;background:rgb(15,42,23);margin:-18px -18px 0;padding:14px 18px 8px;border-radius:17px 17px 0 0;border-bottom:2px solid rgba(246,243,232,.18);display:flex;flex-direction:column;gap:6px}
@@ -476,6 +477,7 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
         <div class="stars" id="rStars" hidden></div>
         <p class="small" id="rNote"></p>
         <ul class="prizes" id="rPrizes" hidden></ul>
+        <p class="small shopHint" id="rShop"></p>
         <div class="btns" id="rBtns"></div>
       </div>
     </div>
@@ -498,7 +500,7 @@ const EN={
 '¿Qué quieres hacer?':'What do you want to do?','Atajar':'Save','Patear':'Shoot','Los dos':'Both','Dificultad':'Difficulty','Fácil':'Easy','Normal':'Normal','Difícil':'Hard',
 'Torneo':'Tournament','3 partidos de penales hasta la copa':'3 shootouts to win the cup','Duelo de dos':'Two-player duel','Dos jugadores en el mismo teléfono':'Two players on the same phone',
 'Desafío infinito':'Endless challenge','¿Cuántas atajas con 3 vidas?':'How many can you save with 3 lives?','¿Cuántos goles haces con 3 vidas?':'How many can you score with 3 lives?','Pateas y atajas: ¿cuántos puntos haces?':'Shoot and save: how many points can you get?',
-'Vestuario':'Locker room','Tienda':'Shop','Vitrina':'Trophy cabinet','Tutorial':'Tutorial','Total':'Total','Récord':'Best','Silenciar':'Mute','Volver al menú':'Back to menu','Goles que te quedan':'Goals you have left','Poder':'Power',
+'Vestuario':'Locker room','Tienda':'Shop','Vitrina':'Trophies','Tutorial':'Tutorial','Total':'Total','Récord':'Best','Silenciar':'Mute','Volver al menú':'Back to menu','Goles que te quedan':'Goals you have left','Poder':'Power',
 'Sube de nivel atajando, metiendo goles y ganando.':'Level up by saving, scoring and winning.','Desafío de hoy':"Today's challenge",'✓ Listo':'✓ Done','Nivel máximo':'Max level',
 'Copa del Barrio':'Neighbourhood Cup','Copa de la Ciudad':'City Cup','Copa Nacional':'National Cup','Copa de Campeones':'Champions Cup',
 'Torneo ganado':'Tournament won','Torneo sin ganar':'Tournament not won yet','TÚ':'YOU','RIV':'RIV','vs':'vs',
@@ -624,7 +626,7 @@ const EN_RX=[
 [/^dibujo (.+) ms \(máx (.+)\)$/,'draw $1 ms (max $2)'],[/^núcleos (.+)$/,'cores $1'],[/^jugado (\d+) s$/,'played $1 s'],[/^repeticiones (\d+)$/,'replays $1'],[/^movimiento reducido (.+)$/,'reduced motion $1'],[/^pantalla (.+)$/,'screen $1'],[/^SESIÓN ANTERIOR: (.+)$/,'PREVIOUS SESSION: $1'],
 [/^Datos de juego desde (\S+)$/,'Play data since $1'],[/^(\d+) min jugados$/,'$1 min played'],[/^(copa|infinito|duelo) (\S+) (atajando|pateando|los dos|-): (\d+) partidos \((.+)\)$/,k=>({copa:'cup',infinito:'endless',duelo:'duel'})[k[1]]+' '+({facil:'easy',normal:'normal',dificil:'hard'}[k[2]]||k[2])+' '+({atajando:'saving',pateando:'shooting','los dos':'both'}[k[3]]||k[3])+': '+k[4]+' matches ('+k[5].replace('ganó','won').replace('perdió','lost').replace('abandonó','quit').replace('terminó','finished')+')'],
 [/^atajó (.+)$/,k=>'saved '+k[1].replace(' de ',' of ')],[/^metió (.+)$/,k=>'scored '+k[1].replace(' de ',' of ')],[/^fallos más repetidos: (.+)$/,k=>'most repeated mistakes: '+k[1].split(', ').map(x=>{const m=/^(.+) ×(\d+)$/.exec(x);return m?tr(m[1])+' ×'+m[2]:x;}).join(', ')],[/^(\d+) ★ en la tienda$/,'$1 ★ in the shop'],[/^(\d+) atajadas$/,'$1 saves'],[/^(\d+) puntos$/,'$1 points'],[/^(\d+) estrellas$/,'$1 stars'],
-[/^Te faltan (\d+) ★ para (.+)\.$/,'You need $1 more ★ for $2.'],[/^¡(.+) es tuyo!$/,'$1 is yours!'],[/^(\d+) de (\d+) frases grabadas$/,'$1 of $2 lines recorded'],
+[/^Te faltan (\d+) ★ para: (.+) \((.+)\)\.$/,k=>'You need '+k[1]+' more ★ for: '+tr(k[2])+' ('+tr(k[3])+').'],[/^¡Ya te alcanza para: (.+) \((.+)\)! Pásate por la tienda\.$/,k=>'You can already get: '+tr(k[1])+' ('+tr(k[2])+')! Visit the shop.'],[/^Te faltan (\d+) ★ para (.+)\.$/,k=>'You need '+k[1]+' more ★ for '+tr(k[2])+'.'],[/^¡(.+) es tuyo!$/,'$1 is yours!'],[/^(\d+) de (\d+) frases grabadas$/,'$1 of $2 lines recorded'],
 [/^Tu equipo vs (.+)$/,'Your team vs $1'],
 [/^Su goleador, (.+?), (.+)$/,'Their striker, $1, $2'],[/^Su arquero, (.+?), (.+)$/,'Their keeper, $1, $2'],
 [/^([^.!?]+) patea (a tu izquierda|a tu derecha|al medio) (\d+) de cada 10( y le gusta tirarla alta| y casi nunca la tira alta)?\.$/,k=>`${k[1]} shoots ${tr(k[2])} ${k[3]} times out of 10${k[4]?(/gusta/.test(k[4])?' and likes to go high':' and almost never goes high'):''}.`],
@@ -921,7 +923,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.47 · 29 nov 2026';
+const VERSION='7.48 · 30 nov 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -1230,7 +1232,11 @@ $('num').addEventListener('input',e=>{const n=parseInt(e.target.value,10);if(n>=
 $('num').addEventListener('blur',e=>{e.target.value=CFG.num;});
 $('locker').addEventListener('change',e=>{const t=e.target;if(t.name==='pais'){CFG.pais=t.value;setPaisKit();if(CFG.pais)CFG.kit='pais';saveCfg();renderLocker();GL.pKey=null;GL.crowdKey=null;return;}if(t.name==='kit')CFG.kit=t.value;else if(t.name==='glove')CFG.glove=t.value;else if(t.name==='design')CFG.design=t.value;else if(t.name==='cut'||t.name==='beard'||t.name==='tat')CFG[t.name]=t.value;else if(t.name==='lang'){CFG.lang=t.value;saveCfg();location.reload();return;}else if(t.name==='stage'){if(t.value==='auto')CFG.stageAuto=true;else{CFG.stage=t.value;CFG.stageAuto=false;}}else if(t.name==='kickctrl'){CFG.kickCtrl=t.value;}else if(t.name==='quality'){CFG.quality=t.value;if(GL.ok){const nt=initialTier();if(nt!==GL.tier){GL.tier=nt;glApplyTier();}}}saveCfg();});
 function newPrizes(){const now=unlockedIds(),base=S.prizeBase||now;const fresh=now.filter(x=>!base.includes(x));S.prizeBase=now;return fresh;}
-function showPrizes(list){
+/* 7.48: al terminar un partido, la próxima meta de la tienda: lo más caro que ya te alcanza, o cuánto te falta para lo más barato */
+function shopHint(){try{const bal=balance(),it=shopItems().filter(x=>!isOwned(x.id));if(!it.length)return'';
+  const ok=it.filter(x=>x.price<=bal).sort((a,b)=>b.price-a.price)[0];if(ok)return`¡Ya te alcanza para: ${ok.n} (${ok.cat})! Pásate por la tienda.`;
+  const nx=it.sort((a,b)=>a.price-b.price)[0];return`Te faltan ${nx.price-bal} ★ para: ${nx.n} (${nx.cat}).`;}catch(e){return'';}}
+function showPrizes(list){$('rShop').textContent=shopHint();
   const el=$('rPrizes');
   if(!list.length){el.hidden=true;el.innerHTML='';return;}
   el.innerHTML='<li>¡Nuevo premio!</li>'+list.map(id=>`<li>${prizeName(id)}</li>`).join('')+'<li style="font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:inherit">Póntelo en el vestuario.</li>';
@@ -1334,6 +1340,12 @@ function catchZone(){
   return{c:k.x,hw:R*0.5,hmax:0.85*kH};
 }
 function canCatch(x,h,r){const z=catchZone();return Math.abs(x-z.c)<=z.hw+r*0.6&&h<=z.hmax+r;}
+/* 7.48: alcance real al lanzarse. Un arquero que se tira no llega a la vez lejos y alto: el alcance es una elipse
+   (lado 3,5 m, alto 2,55 m desde donde partió, escaladas con la dificultad). Antes, lanzado al lado correcto, atajaba también
+   los tiros al ángulo de arriba aunque se tirara abajo (Nicolás, 29 y 30-11). */
+function reachOk(x,h){const k=S.keeper;if(!k.dive||!k.dive.dir)return true;
+  const m=S.mode==='tut'?1.12:D().reach*perkReach()*(boost()?1.15:1),pxm=W*0.55*G.mx,d=Math.abs(x-(k.dive.x0??W/2))/pxm,hm=h/G.hpm;
+  return (d/(3.5*m))**2+(hm/(2.55*m))**2<=1;}
 function say(text,color){S.msg={text,color,t:0};}
 function burst(x,y,n,cols,spd){if(reduce)n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),v=rand(0.4,1)*spd;
   S.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-spd*0.3,life:rand(0.35,0.6),c:cols[i%cols.length],s:rand(2,4)*(G.unit/400),g:G.unit*1.2});}}
@@ -1343,7 +1355,7 @@ function resolve(){
   const b=S.ball,p=ballPos(b,1),k=S.keeper,u=G.unit/400;
   let out;
   const wasPress=S.press;pressureEnd();
-  if(b.res==='out')out='out';else if(canCatch(p.x,b.endH,p.r))out='save';else out=b.res==='in'?'goal':b.res;
+  if(b.res==='out')out='out';else if(canCatch(p.x,b.endH,p.r)&&reachOk(p.x,b.endH))out='save';else out=b.res==='in'?'goal':b.res;
   if(out==='save')rachaHit(true);else if(out==='goal')rachaHit(false);
   if(S.mode!=='tut'){statAdd('tiros');if(out==='save')statAdd('ataj');
     if(out==='save'){dailyEv('save');if(k.dive)dailyEv('divesave');if(S.mode==='tour'&&S.tour.st)S.tour.st.saves++;}else if(out==='goal')dailyEv('conceded');}
@@ -1598,7 +1610,7 @@ function endMatch(w){
 }
 function dive(dir){
   const k=S.keeper;if(!playing()||k.dive||k.rec>0)return;
-  k.dive={t:0,dir};k.lastDir=dir;sfx.dive();
+  k.dive={t:0,dir,x0:k.x};k.lastDir=dir;sfx.dive();
 }
 
 /* ---------- Actualización ---------- */
@@ -3360,7 +3372,7 @@ function reachAdapt(k,dt){const b=S.ball;let want=0,wantY=0;
     const T=diveT(),tr=Math.max(0,1-b.u)*b.dur,lo=G.postL+G.reach*0.1,hi=G.postR-G.reach*0.1,v0=0.257*W/(0.75*T),X=q=>q-q*q/4;
     const p0=Math.min(1,k.dive.t/T),pa=Math.min(1,(k.dive.t+tr)/T),sv={x:k.x,dive:k.dive,rec:k.rec,lastDir:k.lastDir};
     k.x=clamp(k.x+k.dive.dir*v0*T*(X(pa)-X(p0)),lo,hi);if(pa>=1){k.dive=null;k.rec=1;k.lastDir=sv.dive.dir;}
-    const pf=ballPos(b,1),ok=canCatch(pf.x,b.endH,pf.r);Object.assign(k,sv);
+    const pf=ballPos(b,1),ok=canCatch(pf.x,b.endH,pf.r)&&reachOk(pf.x,b.endH);Object.assign(k,sv);
     if(ok){const bw=ballWorld(pf),w=smooth(0,1,1-tr/0.4);want=clamp(bw.x-k.cpx,-1.3,1.3)*w;wantY=clamp(bw.y-k.cpy,-0.2,0.7)*w;}}
   if(b&&b.state!=='flight'&&S.turn==='save'){k.vOffY=(k.vOffY||0)*Math.max(0,1-dt*5);return;} /* ya atajada o pasó: se queda de lado donde está y va cayendo */
   k.vOff=(k.vOff||0)+(want-(k.vOff||0))*Math.min(1,dt*20);k.vOffY=(k.vOffY||0)+(wantY-(k.vOffY||0))*Math.min(1,dt*20);}
@@ -3428,7 +3440,7 @@ function poseKickReal(dt){
     else if(ai.stay&&k.t>tArr-0.45){name='catch1';t=0.3+clamp((k.t-(tArr-0.45))/0.7,0,1)*0.9;}
     else if(S.phase==='krun'&&k.t>KT()-0.2&&k.t<KT()+0.05)lift=Math.sin((k.t-(KT()-0.2))/0.25*Math.PI)*0.1;}
   if(k&&S.celeb&&S.celeb.who==='rivK'&&S.time>=S.celeb.t&&!(ai.dir&&name==='dive'&&k.t<ai.diveAt+1.95)){name=RIV_CEL[(S.shotN||0)%RIV_CEL.length];if(!gk.userData.acts[name])name='victory';t=(name==='victory'?0.3:0.1)+(S.time-S.celeb.t);mir=false;lift=0;x=ai.dir?ai.x+ai.dir*1.7:ai.x;}
-  drive(gk,name,t,dt,mir);gk.position.set(x,lift,0.3);gk.rotation.set(0,0,0);
+  drive(gk,name,t,dt,mir);gk.position.set(x,lift,0.3);gk.rotation.set(0,0,0);rivAdapt(k,gk,dt);
   {const tg=(name==='idle'||name==='ss1'||name==='ss2')&&k&&(S.phase==='aim'||S.phase==='krun')?(S.phase==='krun'?1:0.55):0;
     GL.rkRdy=(GL.rkRdy||0)+(tg-(GL.rkRdy||0))*Math.min(1,dt*5);gk.position.y+=keeperReady(gk,GL.rkRdy,1.7);}
   if(k&&k.res==='catch'){const h=catchPoint(gk,0.15);k.b.x=h.x;k.b.y=h.y;k.b.z=h.z;}
@@ -3491,12 +3503,29 @@ function aiZoneAt(t){
      tirado abajo (lo vio Nicolás el 29-11). */
   const e=smooth(0,1,pr),land=smooth(0.42,0.72,t-ai.diveAt);return{c:ai.x+ai.dir*(1.6*e+0.75*e),hw:0.4+0.5*e+ex,hmax:(1.0+1.35*e)*(1-land)+0.6*land};
 }
+/* 7.48: ¿el arquero rival va a atajar este tiro? Es la misma cuenta de kickResolve (sin el azar de «palo y adentro»). */
+function kickWouldSave(k){const s=k.shot,R=0.11,X=3.66,Hh=2.44,ax=Math.abs(s.tx);
+  const inMouth=ax<=X-R&&s.ty<=Hh-R,post=ax>X-R-0.04&&ax<X+R+0.04&&s.ty<=Hh+R*0.5,bar=s.ty>Hh-R-0.04&&s.ty<Hh+R+0.04&&ax<=X+R;
+  if(!(inMouth||post||bar))return false;const z=aiZoneAt(KT()+s.T),hw=s.ty>1.9?z.hw-0.25:z.hw,ai=k.ai,ex=GK_REACH[CFG.diff];
+  const rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/(3.45*(1+ex*0.5)))**2+(s.ty/(2.5*(1+ex*0.3)))**2<=1;
+  return Math.abs(s.tx-z.c)<=hw+R&&s.ty<=z.hmax+R&&rch;}
+/* 7.48: igual que con nuestro arquero (7.44), la estirada del rival termina donde llega la pelota cuando la va a atajar:
+   en los últimos 0,4 s se corre (máx. ±1,3 m) y sube (máx. 0,7 m) hacia el balón. Solo visual. */
+function rivAdapt(k,gk,dt){const ai=k&&k.ai;
+  if(!k||!k.shot||!(ai.dir===1||ai.dir===-1)||k.t<ai.diveAt){GL.rOff=0;GL.rOffY=0;GL.rcp=null;return;}
+  const s=k.shot,tr=KT()+s.T-k.t;
+  if(k.res==null&&GL.rcp){let w=0,wy=0;if(kickWouldSave(k)){const f=smooth(0,1,1-tr/0.4);w=clamp(s.tx-GL.rcp.x,-1.3,1.3)*f;wy=clamp(s.ty-GL.rcp.y,-0.3,0.7)*f;}
+    GL.rOff=(GL.rOff||0)+(w-(GL.rOff||0))*Math.min(1,dt*20);GL.rOffY=(GL.rOffY||0)+(wy-(GL.rOffY||0))*Math.min(1,dt*20);}
+  else if(k.res!=null)GL.rOffY=(GL.rOffY||0)*Math.max(0,1-dt*5);
+  gk.position.x+=GL.rOff||0;gk.position.y+=GL.rOffY||0;
+  if(k.res==null&&gk.userData.B&&gk.userData.B.Spine2){gk.updateMatrixWorld(true);const c=catchPoint(gk,0.15);GL.rcp={x:c.x-(GL.rOff||0),y:c.y-(GL.rOffY||0)};}}
 function kickResolve(){
   const k=S.kick,s=k.shot,R=0.11,X=3.66,Hh=2.44,ax=Math.abs(s.tx),b=k.b;
   const inMouth=ax<=X-R&&s.ty<=Hh-R,post=ax>X-R-0.04&&ax<X+R+0.04&&s.ty<=Hh+R*0.5,bar=s.ty>Hh-R-0.04&&s.ty<Hh+R+0.04&&ax<=X+R;
   let out;
   if(inMouth||post||bar){const z=aiZoneAt(KT()+s.T),hw=s.ty>1.9?z.hw-0.25:z.hw;
-    if(Math.abs(s.tx-z.c)<=hw+R&&s.ty<=z.hmax+R)out=k.ai.dir==null&&s.ty<1.5&&s.p<0.95?'catch':'save';
+    const ai=k.ai,ex=GK_REACH[CFG.diff],rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/(3.45*(1+ex*0.5)))**2+(s.ty/(2.5*(1+ex*0.3)))**2<=1; /* 7.48: misma elipse de alcance para el rival */
+    if(Math.abs(s.tx-z.c)<=hw+R&&s.ty<=z.hmax+R&&rch)out=k.ai.dir==null&&s.ty<1.5&&s.p<0.95?'catch':'save';
     else if(inMouth)out='goal';
     else out=Math.random()<0.35?'postin':(bar?'bar':'post');}
   else out='out';
@@ -4593,7 +4622,7 @@ function shopTap(id){
   const x=shopItems().find(q=>q.id===id);if(!x)return;audioInit();
   if(isOwned(id)){if(x.eq){x.eq();saveCfg();sfx.chime();renderShop('¡Listo! Ya lo estás usando.');}return;}
   const bal=balance();
-  if(bal<x.price){renderShop(`Te faltan ${x.price-bal} ★ para ${x.n.toLowerCase()}.`);return;}
+  if(bal<x.price){renderShop(`Te faltan ${x.price-bal} ★ para ${x.n}.`);return;}
   const o=owned();o.push(id);lsSet('penales-compras',JSON.stringify(o));lsSet('penales-gastadas',String(spent()+x.price));
   if(x.eq){x.eq();saveCfg();}sfx.chime();setTimeout(()=>sfx.chime(),180);
   renderShop(`¡${x.n} es tuyo!`);
