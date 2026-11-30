@@ -218,6 +218,11 @@ h1.lkt .emb{flex:none;width:1.8em;height:1.07em;margin:0 -.1em .4em;background:u
 .vmsg{color:var(--sun)}
 .bal{color:var(--sun);margin-left:8px}
 #shopList h3{margin:12px 0 6px;font-size:15px;text-align:left;opacity:.85}
+/* 7.47: el saldo de estrellas queda fijo arriba al bajar por la tienda, y «Listo» fijo abajo (Nicolás, 29-11) */
+#shop .shopHead{position:sticky;top:-12px;z-index:3;background:rgb(15,42,23);margin:-18px -18px 0;padding:14px 18px 8px;border-radius:17px 17px 0 0;border-bottom:2px solid rgba(246,243,232,.18);display:flex;flex-direction:column;gap:6px}
+#shop .shopFoot{position:sticky;bottom:-12px;z-index:3;background:rgb(15,42,23);margin:0 -18px -20px;padding:10px 18px 14px;border-radius:0 0 17px 17px;border-top:2px solid rgba(246,243,232,.18)}
+#shop .shopFoot .go{width:100%}
+.stage>#shop>.card{column-count:1}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 4px;border:2px solid rgba(246,243,232,.35);border-radius:14px;background:transparent;color:var(--chalk);font:inherit;cursor:pointer}
 .tile b{font-size:13px}.tile span{font-size:13px;font-weight:700;color:var(--sun)}
@@ -416,10 +421,10 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
 
     <div class="overlay" id="shop" hidden>
       <div class="card">
-        <h2>Tienda <span id="shopBal" class="bal"></span></h2>
-        <p class="small" id="shopMsg" role="status"></p>
+        <div class="shopHead"><h2>Tienda <span id="shopBal" class="bal"></span></h2>
+        <p class="small" id="shopMsg" role="status"></p></div>
         <div id="shopList"></div>
-        <button class="go" id="shopDone" type="button">Listo</button>
+        <div class="shopFoot"><button class="go" id="shopDone" type="button">Listo</button></div>
       </div>
     </div>
 
@@ -559,7 +564,7 @@ const EN={
 '¡Comienza la tanda de penales!':'The penalty shootout begins!','Escuchar':'Listen','Gol nuestro':'Our goal','nuestro equipo':'our team','Atajada nuestra':'Our save','¡Qué atajada! ¡Qué manos!':'What a save! What hands!',
 'Uy… gol de ellos.':'Oh… goal for them.','¡Lo atajó el arquero!':'The keeper saved it!','Palo o afuera':'Post or wide','¡Uyyy, por poquito!':'Ohhh, so close!','Penal decisivo':'Deciding penalty',
 '¡Ganamos! ¡A la siguiente ronda!':'We won! On to the next round!','Campeones':'Champions','¡Campeones! ¡La copa es nuestra!':'Champions! The cup is ours!','¡Otra vez será! ¡Vamos de nuevo!':'Next time! Let\'s go again!',
-'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','De tu país':'Your country','Galaxia':'Galaxy','Diamante':'Diamond','Estelas':'Trails','Clásica':'Classic','Hielo':'Ice','Estrellas':'Stars','Relámpago':'Lightning','Tigre':'Tiger','Con tu bandera':'With your flag','Guantes relámpago':'Lightning gloves','Guantes tigre':'Tiger gloves','Guantes con tu bandera':'Gloves with your flag','Guantes de oro':'Golden gloves','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
+'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','Botines':'Boots','Neón':'Neon','Celestes':'Sky blue','Plateados':'Silver','Confeti':'Confetti','Dorado':'Golden','De tu país':'Your country','Galaxia':'Galaxy','Diamante':'Diamond','Estelas':'Trails','Clásica':'Classic','Hielo':'Ice','Estrellas':'Stars','Relámpago':'Lightning','Tigre':'Tiger','Con tu bandera':'With your flag','Guantes relámpago':'Lightning gloves','Guantes tigre':'Tiger gloves','Guantes con tu bandera':'Gloves with your flag','Guantes de oro':'Golden gloves','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
 // pulido (7.19)
 'Preparando el estadio…':'Getting the stadium ready…',
 // países (7.17)
@@ -916,7 +921,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.46 · 29 nov 2026';
+const VERSION='7.47 · 29 nov 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -1420,7 +1425,7 @@ function duoModels(who){
   if(!who){if(GL.duoAlt){const a=GL.duoAlt;a.s.visible=a.k.visible=false;GL.meS=a.s0;GL.rivK=a.k0;}return;}
   if(!GL.duoAlt||GL.duoAlt.s0.parent!==GL.scene){const kit=KITS[CFG.kit],r=curRival(),me=meLook();
     const s=makeReal({tat:[1,0],boots:BOOTS[4],...rivKitP(r),num:10,name:S.tour.n2,numColor:'#ffffff',skin:r.skin,hair:r.hair,height:1.85});
-    const k=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,numColor:kit.t,height:1.92});
+    const k=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),...bootOpt(),num:CFG.num,numColor:kit.t,height:1.92});
     s.visible=k.visible=false;GL.scene.add(s);GL.scene.add(k);GL.duoAlt={s,k,s0:GL.meS,k0:GL.rivK};}
   const a=GL.duoAlt;for(const m of[a.s,a.k,a.s0,a.k0])m.visible=false;
   GL.meS=who==='us'?a.s0:a.s;GL.rivK=who==='us'?a.k0:a.k;
@@ -2636,8 +2641,8 @@ function meLook(){const c=PEINADOS[CFG.cut]||PEINADOS.normal,b=BARBAS[CFG.beard]
 function glBuildPlayers(){
   const sc=GL.scene;if(GL.duoAlt){const a=GL.duoAlt;for(const m of[a.s,a.k,a.s0,a.k0])sc.remove(m);GL.meS=a.s0;GL.rivK=a.k0;GL.duoAlt=null;}if(GL.rivPool){for(const m of GL.rivPool)sc.remove(m);GL.rivPool=null;}if(GL.usPool){for(const m of GL.usPool)sc.remove(m);GL.usPool=null;}for(const k of['meK','meS','rivS','rivK']){if(GL[k]){sc.remove(GL[k]);if(!GL[k].userData.real)disposeTree(GL[k]);}}
   if(GL.charGLB){const kit=KITS[CFG.kit],r=curRival(),me=meLook();
-    GL.meK=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,legTat:me.legTat,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,name:CFG.name,numColor:kit.t,height:1.9});
-    GL.meS=makeReal({...me,capt:true,boots:BOOTS[(CFG.num||1)%BOOTS.length],...usKitP(),num:CFG.num,name:CFG.name,height:1.85});
+    GL.meK=makeReal({cut:me.cut,beard:me.beard,mus:me.mus,legTat:me.legTat,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),...bootOpt(),num:CFG.num,name:CFG.name,numColor:kit.t,height:1.9});
+    GL.meS=makeReal({...me,capt:true,boots:BOOTS[(CFG.num||1)%BOOTS.length],...bootOpt(),...usKitP(),num:CFG.num,name:CFG.name,height:1.85});
     GL.rivS=makeReal({tat:[0,1],legTat:-1,head:HEAD_IDS[((r.code||'A').charCodeAt(1)||0)%HEAD_IDS.length],beard:[0.95,0.6,0.95][((r.code||'A').charCodeAt(1)||0)%3],boots:BOOTS[3],...rivKitP(r),num:9,name:apellido(r.pais,9),skin:r.skin,hair:r.hair,height:2.0});
     GL.rivK=makeReal({head:HEAD_IDS[((r.code||'A').charCodeAt(2)||1)%HEAD_IDS.length],style:7,c2:col(r.gk,0.5),beard:0.85,pants:true,cap:null,/* 7.32: sin gorra (se veía cuadrada) */shirt:r.gk,shorts:'#1b1f26',socks:r.gk,glove:'#f6f3e8',num:1,skin:r.gkSkin,hair:r.gkHair,height:1.92});
     /* En una tanda cada penal lo patea un jugador distinto: cinco pateadores rivales que se turnan. El primero es la figura
@@ -2652,7 +2657,7 @@ function glBuildPlayers(){
       m.userData.num=num;m.visible=false;GL.usPool.push(m);}
     for(const k of['meK','meS','rivS','rivK'])sc.add(GL[k]);for(const m of GL.rivPool)if(m!==GL.rivS)sc.add(m);for(const m of GL.usPool)if(m!==GL.meS)sc.add(m);glBuildExtras();return;}
   const kit=KITS[CFG.kit],r=curRival(),plate=()=>plateTexture(CFG.name,CFG.num,kit.t);
-  GL.meK=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:col(kit.c,0.45),socks:kit.c,band:col(kit.c,0.45),hair:'#3a2414',...gloveOpt(),keeper:true,plate:plate()});GL.meK.scale.setScalar(1.17);
+  GL.meK=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:col(kit.c,0.45),socks:kit.c,band:col(kit.c,0.45),hair:'#3a2414',...gloveOpt(),...bootOpt(),keeper:true,plate:plate()});GL.meK.scale.setScalar(1.17);
   GL.meS=makePlayer({shirt:kit.c,trim:col(kit.c,0.5),shorts:'#f3f2ec',socks:kit.c,band:'#f3f2ec',hair:'#3a2414',plate:plate(),sole:kit.c});GL.meS.scale.setScalar(1.12);
   GL.rivS=makePlayer({shirt:r.color,trim:col(r.color,0.5),shorts:r.shorts,socks:'#f3f2ec',band:r.color,hair:'#1f1a16',skin:'#c99068'});GL.rivS.scale.setScalar(1.35);
   GL.rivK=makePlayer({shirt:r.gk,trim:col(r.gk,0.5),shorts:'#1b1f26',socks:r.gk,band:'#1b1f26',hair:'#2a1a10',glove:'#f6f3e8',keeper:true,skin:'#e0aa82'});GL.rivK.scale.setScalar(1.17);
@@ -2748,7 +2753,7 @@ function glSync(dt){
   JK=1-Math.exp(-dt*(S.turn==='kick'?16:22));
   if(GL.adTex&&!reduce)GL.adTex.offset.x=(S.time*0.012)%1;
   const sk=CFG.stage;if(GL.adTex&&GL.adFont!==(G.fontsOk||0)){GL.adFont=G.fontsOk||0;drawAds(GL.adTex.image);GL.adTex.needsUpdate=true;}if(GL.stageKey!==sk){GL.stageKey=sk;glBuildStage();GL.pKey=null;}
-  const pk=[CFG.kit,CFG.pais,CFG.design,CFG.cut,CFG.beard,CFG.tat,CFG.glove,CFG.name,CFG.num,G.fontsOk||0,curRival().code].join('|');if(GL.pKey!==pk){GL.pKey=pk;glBuildPlayers();}
+  const pk=[CFG.kit,CFG.pais,CFG.design,CFG.cut,CFG.beard,CFG.tat,CFG.glove,CFG.boots,CFG.name,CFG.num,G.fontsOk||0,curRival().code].join('|');if(GL.pKey!==pk){GL.pKey=pk;glBuildPlayers();}
   if(!GL.ball)glBuildBall();
   {const bk=(CFG.ball||'clasico')+(CFG.ball==='pais'?CFG.pais:'');if(GL.ballKey!==bk){if(GL.ballKey!=null){GL.ball.material.map=ballTexture();GL.ball.material.needsUpdate=true;}GL.ballKey=bk;}}
   GL.kview=S.turn==='kick';GL.introOn=S.phase==='intro';
@@ -3626,7 +3631,7 @@ function confettiInit(){
   GL.scene.add(im);GL.conf={im,n,p:Array.from({length:n},()=>({life:0})),o,next:0};
 }
 function confettiBurst(count){
-  if(!GL.ok||reduce)return;count=Math.round(count*[1,0.6,0.35][GL.tier||0]);if(!GL.conf)confettiInit();const C2=GL.conf,c=new THREE.Color(),cols=[KITS[CFG.kit].c,'#ffffff','#ffd23f',KITS[CFG.kit].c,'#f6f3e8'];
+  if(!GL.ok||reduce)return;count=Math.round(count*[1,0.6,0.35][GL.tier||0]);if(!GL.conf)confettiInit();const C2=GL.conf,c=new THREE.Color(),cols=confCols()||[KITS[CFG.kit].c,'#ffffff','#ffd23f',KITS[CFG.kit].c,'#f6f3e8'];
   for(let k=0;k<count;k++){const i=C2.next;C2.next=(C2.next+1)%C2.n;const p=C2.p[i];
     Object.assign(p,{x:rand(-11,11),y:rand(3.5,10),z:rand(-1.5,4.5),vx:rand(-0.4,0.4),vy:rand(-1.1,-0.5),vz:rand(0.1,0.7),rx:rand(0,6),ry:rand(0,6),sx:rand(-6,6),sy:rand(-6,6),ph:rand(0,6),life:rand(2.8,4.6)});
     C2.im.setColorAt(i,c.set(cols[k%cols.length]).offsetHSL(0,0,rand(-0.08,0.08)));}
@@ -3831,7 +3836,7 @@ function glBuildExtras(){
     {const hd=ar.userData.B.RightHand;if(hd){const fl=new THREE.Group(),st=mesh(new THREE.CylinderGeometry(0.9,0.9,46,8),M('#d8d8d8'),false);st.position.y=20;fl.add(st);
       const pn=new THREE.Mesh(new THREE.PlaneGeometry(26,19),new THREE.MeshBasicMaterial({color:'#ffd23f',side:THREE.DoubleSide}));pn.position.set(13,33,0);fl.add(pn);hd.add(fl);}}
     GL.wkThem=still(makeReal({head:HEAD_IDS[((r.code||'A').charCodeAt(2)||1)%HEAD_IDS.length],style:7,c2:col(r.gk,0.5),beard:0.85,pants:true,cap:null,/* 7.32: sin gorra (se veía cuadrada) */shirt:r.gk,shorts:'#1b1f26',socks:r.gk,glove:'#f6f3e8',num:1,skin:r.gkSkin,hair:r.gkHair,height:1.92}),20.16,0.15,-1.08,0.9);
-    GL.wkUs=still(makeReal({cut:meLook().cut,beard:meLook().beard,mus:meLook().mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),num:CFG.num,numColor:kit.t,height:1.9}),20.16,0.15,-1.08,1.6);
+    GL.wkUs=still(makeReal({cut:meLook().cut,beard:meLook().beard,mus:meLook().mus,style:7,c2:col(kit.c,0.5),shirt:kit.c,shorts:col(kit.c,0.45),socks:kit.c,...gloveOpt(),...bootOpt(),num:CFG.num,numColor:kit.t,height:1.9}),20.16,0.15,-1.08,1.6);
     // camarógrafos de TV detrás de cada cámara, de cuerpo entero
     for(const sd of[-1,1])still(makeReal({head:sd<0?'c28':'josh',style:0,pants:true,shirt:sd<0?'#3a4250':'#2f5d46',shorts:'#1b1f26',socks:'#1b1f26',skin:sd<0?'#c99a78':'#8d5524',hair:'#1b130d',height:1.76}),sd*5.12,-4.2,-sd*0.3,sd<0?0.4:1.3);
     GL.scene.add(sg);GL.sideGrp=sg;}
@@ -4554,6 +4559,16 @@ const isOwned=id=>owned().includes(id);
 const spent=()=>parseInt(lsGet('penales-gastadas','0'),10)||0,balance=()=>Math.max(0,getStars()-spent());
 function addStars(n){if(n>0)lsSet('arquerito-estrellas',String(getStars()+n));}
 const TRAIL_BG={fuego:'linear-gradient(90deg,#ff3c14 0,#ffb43c 70%,#fff3b0)',hielo:'linear-gradient(90deg,#8ce1ff 0,#e6fbff 75%,#fff)',arcoiris:'linear-gradient(90deg,#e6283c,#ff9614,#ffd728,#28b45a,#2878dc,#8c50dc)',estrellas:'radial-gradient(circle at 70% 40%,#ffe26e 0 14%,transparent 16%),radial-gradient(circle at 30% 65%,#ffe26e 0 10%,transparent 12%),#1b2a4a'};
+/* 7.47: botines de tu jugador (arquero y pateador) y confeti de las atajadas y los triunfos */
+const BOOTS_SHOP={neon:{n:'Neón',c:'#c8ff1e',need:{buy:6}},rosa:{n:'Rosados',c:'#ff4fa3',need:{buy:8}},celeste:{n:'Celestes',c:'#4fd2ff',need:{buy:8}},plata:{n:'Plateados',c:'#cfd6de',need:{buy:12}},oro:{n:'Dorados',c:'#f2c14e',need:{buy:16}}};
+const bootC=()=>CFG.boots&&BOOTS_SHOP[CFG.boots]&&isOwned('boots:'+CFG.boots)?BOOTS_SHOP[CFG.boots].c:null;
+const bootOpt=()=>{const c=bootC();return c?{boots:c}:{};};
+const CONF_SHOP={dorado:{n:'Dorado',need:{buy:8}},arcoiris:{n:'Arcoíris',need:{buy:12}},pais:{n:'De tu país',need:{buy:10}}};
+function confCols(){const k=CFG.conf;if(!k||!CONF_SHOP[k]||!isOwned('conf:'+k))return null;
+  if(k==='dorado')return['#ffd23f','#fff4cc','#f2c14e','#ffffff','#e0a92e'];
+  if(k==='arcoiris')return['#e6283c','#ff9614','#ffd728','#28b45a','#2878dc','#8c50dc'];
+  const P=PAISES[CFG.pais]||PAISES.chile;return[P.c,P.c2||'#ffffff',P.sh||P.c,P.c,'#ffffff'];}
+const CONF_BG={dorado:'radial-gradient(circle at 30% 30%,#fff4cc 0 12%,transparent 14%),radial-gradient(circle at 70% 60%,#ffd23f 0 14%,transparent 16%),#b8860b',arcoiris:'conic-gradient(#e6283c,#ff9614,#ffd728,#28b45a,#2878dc,#8c50dc,#e6283c)'};
 function shopItems(){
   const it=[];
   for(const[k,v]of Object.entries(KITS))if(v.need&&v.need.buy)it.push({id:'kit:'+k,cat:'Camisetas',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${v.c}"></i>`,eq:()=>{CFG.kit=k;},on:()=>CFG.kit===k});
@@ -4561,6 +4576,9 @@ function shopItems(){
     vis:`<i class="tv ball" style="background:radial-gradient(circle at 30% 30%,rgb(${v.acc[0]}) 0 17%,transparent 18%),radial-gradient(circle at 72% 40%,rgb(${v.acc[1%v.acc.length]}) 0 15%,transparent 16%),radial-gradient(circle at 45% 76%,rgb(${v.acc[2%v.acc.length]}) 0 16%,transparent 17%),rgb(${v.base})"></i>`,eq:()=>{CFG.ball=k;},on:()=>CFG.ball===k});}
   for(const[k,v]of Object.entries(TRAILS))if(v.need)it.push({id:'trail:'+k,cat:'Estelas',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${TRAIL_BG[k]}"></i>`,eq:()=>{CFG.trail=k;},on:()=>CFG.trail===k});
   for(const[k,v0]of Object.entries(GLOVES))if(v0.need&&v0.need.buy){const v=gloveDef(k);it.push({id:'glove:'+k,cat:'Guantes',n:v.n,price:v0.need.buy,vis:`<i class="tv" style="background:${v.bg||v.c}"></i>`,eq:()=>{CFG.glove=k;},on:()=>CFG.glove===k});}
+  for(const[k,v]of Object.entries(BOOTS_SHOP))it.push({id:'boots:'+k,cat:'Botines',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${v.c}"></i>`,eq:()=>{CFG.boots=k;},on:()=>CFG.boots===k});
+  for(const[k,v]of Object.entries(CONF_SHOP)){let bg=CONF_BG[k];if(k==='pais'){const P=PAISES[CFG.pais]||PAISES.chile;bg=`conic-gradient(${P.c},${P.c2||'#fff'},${P.sh||P.c},${P.c})`;}
+    it.push({id:'conf:'+k,cat:'Confeti',n:v.n,price:v.need.buy,vis:`<i class="tv" style="background:${bg}"></i>`,eq:()=>{CFG.conf=k;},on:()=>CFG.conf===k});}
   for(const[k,v]of Object.entries(CEL_SHOP))it.push({id:'cel:'+k,cat:'Festejos',n:v.n,price:v.need.buy,vis:`<i class="tv emo">${v.i}</i>`});
   return it;
 }
