@@ -376,6 +376,7 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
           <p class="progress" id="progress"></p>
           <p class="small diag" id="diag"></p>
           <p class="small diag" id="stats"></p>
+          <button class="link-btn" id="statReset" type="button">Reiniciar datos de juego</button>
         </div>
         <button class="go" id="lockerDone" type="button">Listo</button>
       </div>
@@ -566,7 +567,7 @@ const EN={
 '¡Comienza la tanda de penales!':'The penalty shootout begins!','Escuchar':'Listen','Gol nuestro':'Our goal','nuestro equipo':'our team','Atajada nuestra':'Our save','¡Qué atajada! ¡Qué manos!':'What a save! What hands!',
 'Uy… gol de ellos.':'Oh… goal for them.','¡Lo atajó el arquero!':'The keeper saved it!','Palo o afuera':'Post or wide','¡Uyyy, por poquito!':'Ohhh, so close!','Penal decisivo':'Deciding penalty',
 '¡Ganamos! ¡A la siguiente ronda!':'We won! On to the next round!','Campeones':'Champions','¡Campeones! ¡La copa es nuestra!':'Champions! The cup is ours!','¡Otra vez será! ¡Vamos de nuevo!':'Next time! Let\'s go again!',
-'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','Botines':'Boots','Neón':'Neon','Celestes':'Sky blue','Plateados':'Silver','Confeti':'Confetti','Dorado':'Golden','De tu país':'Your country','Galaxia':'Galaxy','Diamante':'Diamond','Estelas':'Trails','Clásica':'Classic','Hielo':'Ice','Estrellas':'Stars','Relámpago':'Lightning','Tigre':'Tiger','Con tu bandera':'With your flag','Guantes relámpago':'Lightning gloves','Guantes tigre':'Tiger gloves','Guantes con tu bandera':'Gloves with your flag','Guantes de oro':'Golden gloves','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
+'Camisetas':'Shirts','Amarilla':'Yellow','Balones':'Balls','Fuego':'Fire','Reiniciar datos de juego':'Reset play data','¿Seguro? Toca otra vez para borrarlos':'Sure? Tap again to erase them','Datos reiniciados':'Data reset','Botines':'Boots','Neón':'Neon','Celestes':'Sky blue','Plateados':'Silver','Confeti':'Confetti','Dorado':'Golden','De tu país':'Your country','Galaxia':'Galaxy','Diamante':'Diamond','Estelas':'Trails','Clásica':'Classic','Hielo':'Ice','Estrellas':'Stars','Relámpago':'Lightning','Tigre':'Tiger','Con tu bandera':'With your flag','Guantes relámpago':'Lightning gloves','Guantes tigre':'Tiger gloves','Guantes con tu bandera':'Gloves with your flag','Guantes de oro':'Golden gloves','De oro':'Golden','Festejos':'Celebrations','La voltereta':'Backflip','El baile':'The dance',
 // pulido (7.19)
 'Preparando el estadio…':'Getting the stadium ready…',
 // países (7.17)
@@ -624,7 +625,7 @@ const EN_RX=[
 [/^Diagnóstico técnico: versión (.+)$/,'Diagnostics: version $1'],[/^último partido (.+)$/,'last match $1'],[/^(\d+) s \((\d+) penales\)$/,'$1 s ($2 penalties)'],[/^audio atrasado (\d+) veces$/,'audio late $1 times'],[/^sonido (\d+) Hz, búfer (.+), (\w+), cortes (\d+)$/,'sound $1 Hz, buffer $2, $3, dropouts $4'],[/^pausas del sistema (\d+)$/,'system pauses $1'],
 [/^tirones de imagen (\d+)$/,'frame hitches $1'],[/^(\S+) cuadros\/s$/,'$1 fps'],[/^resolución (.+)$/,'resolution $1'],[/^calidad (baja|media|alta)( \(30 cuadros\/s\))?$/,k=>'quality '+tr(k[1])+(k[2]?' (30 fps)':'')],[/^partió en (.+), bajó (\d+)$/,'started at $1, dropped $2'],
 [/^dibujo (.+) ms \(máx (.+)\)$/,'draw $1 ms (max $2)'],[/^núcleos (.+)$/,'cores $1'],[/^jugado (\d+) s$/,'played $1 s'],[/^repeticiones (\d+)$/,'replays $1'],[/^movimiento reducido (.+)$/,'reduced motion $1'],[/^pantalla (.+)$/,'screen $1'],[/^SESIÓN ANTERIOR: (.+)$/,'PREVIOUS SESSION: $1'],
-[/^Datos de juego desde (\S+)$/,'Play data since $1'],[/^(\d+) min jugados$/,'$1 min played'],[/^(copa|infinito|duelo) (\S+) (atajando|pateando|los dos|-): (\d+) partidos \((.+)\)$/,k=>({copa:'cup',infinito:'endless',duelo:'duel'})[k[1]]+' '+({facil:'easy',normal:'normal',dificil:'hard'}[k[2]]||k[2])+' '+({atajando:'saving',pateando:'shooting','los dos':'both'}[k[3]]||k[3])+': '+k[4]+' matches ('+k[5].replace('ganó','won').replace('perdió','lost').replace('abandonó','quit').replace('terminó','finished')+')'],
+[/^Datos de juego desde (\S+)$/,'Play data since $1'],[/^desde la versión (\S+)$/,'since version $1'],[/^Datos de juego: todavía no hay partidos registrados\. \(Reiniciados en la versión (\S+)\.\)$/,'Play data: no matches recorded yet. (Reset in version $1.)'],[/^(\d+) min jugados$/,'$1 min played'],[/^(copa|infinito|duelo) (\S+) (atajando|pateando|los dos|-): (\d+) partidos \((.+)\)$/,k=>({copa:'cup',infinito:'endless',duelo:'duel'})[k[1]]+' '+({facil:'easy',normal:'normal',dificil:'hard'}[k[2]]||k[2])+' '+({atajando:'saving',pateando:'shooting','los dos':'both'}[k[3]]||k[3])+': '+k[4]+' matches ('+k[5].replace('ganó','won').replace('perdió','lost').replace('abandonó','quit').replace('terminó','finished')+')'],
 [/^atajó (.+)$/,k=>'saved '+k[1].replace(' de ',' of ')],[/^metió (.+)$/,k=>'scored '+k[1].replace(' de ',' of ')],[/^fallos más repetidos: (.+)$/,k=>'most repeated mistakes: '+k[1].split(', ').map(x=>{const m=/^(.+) ×(\d+)$/.exec(x);return m?tr(m[1])+' ×'+m[2]:x;}).join(', ')],[/^(\d+) ★ en la tienda$/,'$1 ★ in the shop'],[/^(\d+) atajadas$/,'$1 saves'],[/^(\d+) puntos$/,'$1 points'],[/^(\d+) estrellas$/,'$1 stars'],
 [/^Te faltan (\d+) ★ para: (.+) \((.+)\)\.$/,k=>'You need '+k[1]+' more ★ for: '+tr(k[2])+' ('+tr(k[3])+').'],[/^¡Ya te alcanza para: (.+) \((.+)\)! Pásate por la tienda\.$/,k=>'You can already get: '+tr(k[1])+' ('+tr(k[2])+')! Visit the shop.'],[/^Te faltan (\d+) ★ para (.+)\.$/,k=>'You need '+k[1]+' more ★ for '+tr(k[2])+'.'],[/^¡(.+) es tuyo!$/,'$1 is yours!'],[/^(\d+) de (\d+) frases grabadas$/,'$1 of $2 lines recorded'],
 [/^Tu equipo vs (.+)$/,'Your team vs $1'],
@@ -923,7 +924,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.49 · 30 nov 2026';
+const VERSION='7.50 · 1 dic 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -944,6 +945,8 @@ function renderRoleUI(){
    Sirven para calibrar la dificultad con datos: cuánto ataja y cuánto mete, cuántos partidos gana, pierde o abandona,
    y qué consejos se repiten más. Se muestran en Vestuario, bajo el diagnóstico. */
 const STAT=(()=>{let d=null;try{d=JSON.parse(lsGet('penales-stats','null'));}catch(e){}if(!d||d.v!==1)d={v:1,desde:new Date().toISOString().slice(0,10),seg:0,m:{}};return d;})();
+/* 7.50: reiniciar los datos de juego (para medir la dificultad desde una versión). Hay que tocar dos veces: los niños tocan todo. */
+function statReset(){Object.assign(STAT,{v:1,desde:new Date().toISOString().slice(0,10),ver:VERSION.split(' ')[0],seg:0,m:{}});statDirty=true;statSave();}
 let statDirty=false;
 function statAdd(key,n=1){
   const md=S.mode==='tour'?(S.tour&&S.tour.duo?'duelo':'copa'):S.mode==='endless'?'infinito':null;if(!md)return;
@@ -951,13 +954,13 @@ function statAdd(key,n=1){
 }
 function statSave(){if(!statDirty)return;statDirty=false;lsSet('penales-stats',JSON.stringify(STAT));}
 function statText(){
-  const ids=Object.keys(STAT.m);if(!ids.length)return'Datos de juego: todavía no hay partidos registrados.';
+  const ids=Object.keys(STAT.m);if(!ids.length)return'Datos de juego: todavía no hay partidos registrados.'+(STAT.ver?' (Reiniciados en la versión '+STAT.ver+'.)':'');
   const pc=(a,b)=>b?`${a||0} de ${b} (${Math.round(100*(a||0)/b)}%)`:'-',tips={};
   const rows=ids.map(id=>{const o=STAT.m[id];for(const k in o)if(k.startsWith('c_'))tips[k.slice(2)]=(tips[k.slice(2)]||0)+o[k];
     return`${id}: ${o.part||0} partidos${id.startsWith('copa')?` (ganó ${o.gan||0}, perdió ${o.per||0}, abandonó ${o.aban||0})`:` (terminó ${o.fin||0}, abandonó ${o.aban||0})`} · atajó ${pc(o.ataj,o.tiros)} · metió ${pc(o.gol,o.pat)}`;});
   const TN={mid:'picadita',eye:'lado equivocado',fast:'tarde o suave',wait:'se lanza antes',U:'tiro alto',LR:'lejos del balón',D:'apunta alto',in:'apunta afuera',bar:'barra de fuerza',corners:'muy al centro',swap:'arquero adivina'};
   const top=Object.entries(tips).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`${TN[k]||k} ×${v}`).join(', ');
-  return`Datos de juego desde ${STAT.desde} · ${Math.round(STAT.seg/60)} min jugados · ${rows.join(' ‖ ')}${top?' ‖ fallos más repetidos: '+top:''}`;
+  return`Datos de juego desde ${STAT.desde}${STAT.ver?' · desde la versión '+STAT.ver:''} · ${Math.round(STAT.seg/60)} min jugados · ${rows.join(' ‖ ')}${top?' ‖ fallos más repetidos: '+top:''}`;
 }
 function goHome(){
   if(S.mode==='tut'&&!CFG.tutDone){CFG.tutDone=true;saveCfg();} /* salir del tutorial es saltarlo: no vuelve a aparecer solo */
@@ -4627,6 +4630,8 @@ function shopTap(id){
   if(x.eq){x.eq();saveCfg();}sfx.chime();setTimeout(()=>sfx.chime(),180);
   renderShop(`¡${x.n} es tuyo!`);
 }
+{let armado=0;$('statReset').addEventListener('click',()=>{const b=$('statReset');if(Date.now()-armado>4000){armado=Date.now();b.textContent='¿Seguro? Toca otra vez para borrarlos';return;}
+  armado=0;statReset();$('stats').textContent=statText();b.textContent='Datos reiniciados';setTimeout(()=>{b.textContent='Reiniciar datos de juego';},2500);});}
 $('shopList').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)shopTap(b.dataset.id);});
 $('btnShop').addEventListener('click',()=>{renderShop();show('shop');});
 $('shopDone').addEventListener('click',()=>{renderHome();show('home');});
