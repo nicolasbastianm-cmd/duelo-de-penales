@@ -557,7 +557,7 @@ const EN={
 'ATAJADA':'SAVED','GOOOL':'GOOOAL','GOL':'GOAL','QUÉ ESTIRADA':'WHAT A DIVE','GOL NUESTRO':'WE SCORE','PALO Y ADENTRO':'IN OFF THE POST','LA ATRAPÓ':'CAUGHT IT','Ganaste':'You won','Zona verde más ancha':'Wider green zone','metiste todos tus penales':'you scored all your penalties',
 'Reintentar partido':'Replay match','Goles.':'Goals.','Puntos.':'Points.','Atajadas.':'Saves.',
 '¡Ganaste!':'You won!','¡CAMPEONES!':'CHAMPIONS!','¡Fin del desafío!':'Challenge over!','Siguiente partido':'Next match','Jugar de nuevo':'Play again','Reintentar':'Try again','Revancha':'Rematch','Perdiste':'You lost',
-'Puedes repetir este partido sin empezar el torneo de nuevo.':'You can replay this match without restarting the tournament.','atajaste 2 o más':'you saved 2 or more','atajaste y metiste todos':'you saved and scored them all','ganaste por 2 o más':'you won by 2 or more',
+'Puedes repetir este partido sin empezar el torneo de nuevo.':'You can replay this match without restarting the tournament.','atajaste 2 o más':'you saved 2 or more','atajaste y metiste todos':'you saved and scored them all','ganaste por 2 o más':'by 2 or more',
 'Goles':'Goals','Puntos':'Points','Atajadas':'Saves','Atajaste':'You saved','Metiste':'You scored','Hiciste':'You got',
 // duelo de dos
 'Jugador 1':'Player 1','Jugador 2':'Player 2','Nombre del jugador 2':'Player 2 name','Uno patea y el otro elige en secreto hacia dónde se lanza el arquero. Cinco penales cada uno.':'One shoots and the other secretly picks where the keeper dives. Five penalties each.',
@@ -635,7 +635,7 @@ const EN_RX=[
 [/^Patea (.+)…$/,'$1 shoot…'],[/^Patea (.+)$/,'$1 shoots'],[/^Ataja (.+)$/,'$1 in goal'],[/^Gol de (.+)$/,'Goal for $1'],[/^Nuevo tiro: (.+)$/,'New shot: $1'],[/^(.+) se tiró:(.*)$/,'$1 dived:$2'],
 [/^Pásale el teléfono a (.+)\.$/,'Pass the phone to $1.'],[/^¡Ganó (.+)!$/,'$1 wins!'],
 [/^¡Subiste a nivel (\d+)!$/,'You reached level $1!'],[/^\+(\d+) de experiencia\.$/,'+$1 experience.'],[/^Le ganaste a (.+)\.$/,'You beat $1.'],[/^Ganaste la final a (.+)\.$/,'You beat $1 in the final.'],
-[/^Pasas a la (.+)\.$/,'You go through to the $1.'],[/^(.+) ganó la (.+)\.$/,'$1 won the $2.'],
+[/^Pasas a la (.+)\.$/,'You go through to the $1.'],[/^La (.+) es tuya \(\+2 ★\)\.$/,k=>'The '+tr(k[1])+' is yours (+2 ★).'],[/^Ahora viene la (.+)\.$/,k=>'Next up: the '+tr(k[1])+'.'],[/^¡La (.+) es tuya y ganaste la temporada (\d+)!$/,k=>'The '+tr(k[1])+' is yours and you won season '+k[2]+'!'],[/^Empieza la temporada (\d+), con rivales más difíciles\.$/,'Season $1 starts, with tougher rivals.'],[/^1 estrella cada 5 (atajadas|goles|puntos)$/,k=>'1 star every 5 '+({atajadas:'saves',goles:'goals',puntos:'points'})[k[1]]],[/^(.+) ganó la (.+)\.$/,'$1 won the $2.'],
 
 [/^(.+) atajó$/,'$1 saved'],[/^(.+) metió$/,'$1 scored'],[/^(.+) hizo$/,'$1 got'],[/^¡VAMOS (.+)!$/,'GO $1!'],[/^Torneo (ganado|sin ganar) en (.+)$/,k=>'Tournament '+(k[1]==='ganado'?'won':'not won yet')+' on '+tr(k[2].replace(/^./,c=>c.toUpperCase())).toLowerCase()],
 [/^(.+), ya es tuyo$/,'$1, already yours'],[/^(.+), (\d+) estrellas$/,'$1, $2 stars'],[/^★ (\d+)$/,'★ $1'],[/^■ (\d+)$/,'■ $1'],[/^✓ (.+)$/,'✓ $1'],
@@ -923,7 +923,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.48 · 30 nov 2026';
+const VERSION='7.49 · 30 nov 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
