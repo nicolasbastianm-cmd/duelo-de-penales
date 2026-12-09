@@ -924,7 +924,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.50 · 1 dic 2026';
+const VERSION='7.51 · 9 dic 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -3457,7 +3457,8 @@ function poseKickReal(dt){
 }
 
 /* ---------- Turno de patear (lógica en metros; requiere 3D) ---------- */
-const GK_REACH={facil:-0.2,normal:0,dificil:0.15},GK_READ={facil:-0.1,normal:0,dificil:0.08};
+const GK_REACH={facil:-0.2,normal:0,dificil:0.15},GK_READ={facil:-0.1,normal:0,dificil:0.2}, /* 7.51: en difícil el rival adivina más (antes 0,08) */
+  GK_ELL={facil:[3.11,2.35],normal:[3.45,2.5],dificil:[3.85,2.8]}; /* 7.51: alcance del rival lanzado (lado, alto en m). En difícil llega más: el 08-12 Nicolás metió 14 de 14 en difícil */
 function kickLevel(){return S.mode==='tour'?RIVALS[S.tour.round].lvl+S.tour.sh.us.length*0.3:S.lvlKick;}
 function kickHow(){
   if(kickCtrl()==='apuntar'){if(S.input==='key')return'Mueve la mira con las flechas. Barra espaciadora para la fuerza y otra vez para patear.';
@@ -3510,7 +3511,7 @@ function aiZoneAt(t){
 function kickWouldSave(k){const s=k.shot,R=0.11,X=3.66,Hh=2.44,ax=Math.abs(s.tx);
   const inMouth=ax<=X-R&&s.ty<=Hh-R,post=ax>X-R-0.04&&ax<X+R+0.04&&s.ty<=Hh+R*0.5,bar=s.ty>Hh-R-0.04&&s.ty<Hh+R+0.04&&ax<=X+R;
   if(!(inMouth||post||bar))return false;const z=aiZoneAt(KT()+s.T),hw=s.ty>1.9?z.hw-0.25:z.hw,ai=k.ai,ex=GK_REACH[CFG.diff];
-  const rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/(3.45*(1+ex*0.5)))**2+(s.ty/(2.5*(1+ex*0.3)))**2<=1;
+  const rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/GK_ELL[CFG.diff][0])**2+(s.ty/GK_ELL[CFG.diff][1])**2<=1;
   return Math.abs(s.tx-z.c)<=hw+R&&s.ty<=z.hmax+R&&rch;}
 /* 7.48: igual que con nuestro arquero (7.44), la estirada del rival termina donde llega la pelota cuando la va a atajar:
    en los últimos 0,4 s se corre (máx. ±1,3 m) y sube (máx. 0,7 m) hacia el balón. Solo visual. */
@@ -3527,7 +3528,7 @@ function kickResolve(){
   const inMouth=ax<=X-R&&s.ty<=Hh-R,post=ax>X-R-0.04&&ax<X+R+0.04&&s.ty<=Hh+R*0.5,bar=s.ty>Hh-R-0.04&&s.ty<Hh+R+0.04&&ax<=X+R;
   let out;
   if(inMouth||post||bar){const z=aiZoneAt(KT()+s.T),hw=s.ty>1.9?z.hw-0.25:z.hw;
-    const ai=k.ai,ex=GK_REACH[CFG.diff],rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/(3.45*(1+ex*0.5)))**2+(s.ty/(2.5*(1+ex*0.3)))**2<=1; /* 7.48: misma elipse de alcance para el rival */
+    const ai=k.ai,ex=GK_REACH[CFG.diff],rch=!(ai.dir===1||ai.dir===-1)||((s.tx-ai.x)/GK_ELL[CFG.diff][0])**2+(s.ty/GK_ELL[CFG.diff][1])**2<=1; /* 7.48: misma elipse de alcance para el rival */
     if(Math.abs(s.tx-z.c)<=hw+R&&s.ty<=z.hmax+R&&rch)out=k.ai.dir==null&&s.ty<1.5&&s.p<0.95?'catch':'save';
     else if(inMouth)out='goal';
     else out=Math.random()<0.35?'postin':(bar?'bar':'post');}
