@@ -624,7 +624,7 @@ const EN_RX=[
 [/^Llevas (\d+) puntos \(cada atajada o gol suma 1\)\.$/,'You have $1 points (each save or goal adds 1).'],[/^Próximo premio: (.+) a las (\d+)\.$/,k=>'Next prize: '+tr(k[1].replace(/^./,c=>c.toUpperCase())).toLowerCase()+' at '+k[2]+'.'],
 [/^\(se gana con (.+)\)$/,'(unlock: $1)'],[/^(.+) \(se gana con (.+)\)$/,'$1 (unlock: $2)'],[/^Temporada (\d+)$/,'Season $1'],[/^(\d+) copas? ganadas?$/,k=>k[1]+(k[1]==='1'?' cup won':' cups won')],[/^TÚ vs (.+)$/,'YOU vs $1'],[/^(GOLES|PUNTOS|ATAJADAS)  (\d+)$/,k=>({GOLES:'GOALS',PUNTOS:'POINTS',ATAJADAS:'SAVES'})[k[1]]+'  '+k[2]],[/^VIDAS  (.+)$/,'LIVES  $1'],[/^TÚ  (\d+) - (\d+)  (.+)$/,'YOU  $1 - $2  $3'],[/^¡Goooool de (.+)!$/,'Goooal by $1!'],
 [/^Diagnóstico técnico: versión (.+)$/,'Diagnostics: version $1'],[/^último partido (.+)$/,'last match $1'],[/^(\d+) s \((\d+) penales\)$/,'$1 s ($2 penalties)'],[/^audio atrasado (\d+) veces$/,'audio late $1 times'],[/^sonido (\d+) Hz, búfer (.+), (\w+), cortes (\d+)$/,'sound $1 Hz, buffer $2, $3, dropouts $4'],[/^pausas del sistema (\d+)$/,'system pauses $1'],
-[/^tirones de imagen (\d+)$/,'frame hitches $1'],[/^dibujo más lento en (.+)$/,k=>'slowest draw in '+k[1].replace('1.er tiro','1st shot')],[/^tirones por momento: (.+)$/,k=>'hitches by moment: '+k[1].replace(/1\.er tiro/g,'1st shot').replace('el peor','worst').replace(' en ',' in ')],[/^(\S+) cuadros\/s$/,'$1 fps'],[/^resolución (.+)$/,'resolution $1'],[/^calidad (baja|media|alta)( \(30 cuadros\/s\))?$/,k=>'quality '+tr(k[1])+(k[2]?' (30 fps)':'')],[/^partió en (.+), bajó (\d+)$/,'started at $1, dropped $2'],
+[/^tirones de imagen (\d+)$/,'frame hitches $1'],[/^precarga (\d+) ms$/,'preload $1 ms'],[/^dibujo más lento en (.+)$/,k=>'slowest draw in '+k[1].replace('1.er tiro','1st shot')],[/^tirones por momento: (.+)$/,k=>'hitches by moment: '+k[1].replace(/1\.er tiro/g,'1st shot').replace('el peor','worst').replace(' en ',' in ')],[/^(\S+) cuadros\/s$/,'$1 fps'],[/^resolución (.+)$/,'resolution $1'],[/^calidad (baja|media|alta)( \(30 cuadros\/s\))?$/,k=>'quality '+tr(k[1])+(k[2]?' (30 fps)':'')],[/^partió en (.+), bajó (\d+)$/,'started at $1, dropped $2'],
 [/^dibujo (.+) ms \(máx (.+)\)$/,'draw $1 ms (max $2)'],[/^núcleos (.+)$/,'cores $1'],[/^jugado (\d+) s$/,'played $1 s'],[/^repeticiones (\d+)$/,'replays $1'],[/^movimiento reducido (.+)$/,'reduced motion $1'],[/^pantalla (.+)$/,'screen $1'],[/^SESIÓN ANTERIOR: (.+)$/,'PREVIOUS SESSION: $1'],
 [/^Datos de juego desde (\S+)$/,'Play data since $1'],[/^desde la versión (\S+)$/,'since version $1'],[/^Datos de juego: todavía no hay partidos registrados\. \(Reiniciados en la versión (\S+)\.\)$/,'Play data: no matches recorded yet. (Reset in version $1.)'],[/^(\d+) min jugados$/,'$1 min played'],[/^(copa|infinito|duelo) (\S+) (atajando|pateando|los dos|-): (\d+) partidos \((.+)\)$/,k=>({copa:'cup',infinito:'endless',duelo:'duel'})[k[1]]+' '+({facil:'easy',normal:'normal',dificil:'hard'}[k[2]]||k[2])+' '+({atajando:'saving',pateando:'shooting','los dos':'both'}[k[3]]||k[3])+': '+k[4]+' matches ('+k[5].replace('ganó','won').replace('perdió','lost').replace('abandonó','quit').replace('terminó','finished')+')'],
 [/^atajó (.+)$/,k=>'saved '+k[1].replace(' de ',' of ')],[/^metió (.+)$/,k=>'scored '+k[1].replace(' de ',' of ')],[/^fallos más repetidos: (.+)$/,k=>'most repeated mistakes: '+k[1].split(', ').map(x=>{const m=/^(.+) ×(\d+)$/.exec(x);return m?tr(m[1])+' ×'+m[2]:x;}).join(', ')],[/^(\d+) ★ en la tienda$/,'$1 ★ in the shop'],[/^(\d+) atajadas$/,'$1 saves'],[/^(\d+) puntos$/,'$1 points'],[/^(\d+) estrellas$/,'$1 stars'],
@@ -925,7 +925,7 @@ const OVERLAYS=['home','locker','intro','result','voces','shop','vitrina','duo',
 function show(id){if(id!=='result'&&typeof copa3D==='function')try{copa3D(false);const f=$('fw2d');if(f)f.remove();}catch(e){}if(id==='home'&&typeof paisAsk==='function'){let r=false;try{r=paisAsk();}catch(e){}if(r)return;}OVERLAYS.forEach(o=>{$(o).hidden=o!==id;});if(id==='home')fitHome();if(typeof musScene==='function')try{musScene(id);}catch(e){}}
 function resetKeeper(){Object.assign(S.keeper,{x:W/2,target:W/2,vx:0,dive:null,rec:0,saveT:0,lastDir:0,endT:null,celT0:null});S.kDir=0;}
 /* Versión visible en el menú: sirve para saber qué versión tiene cada teléfono */
-const VERSION='7.52 · 16 dic 2026';
+const VERSION='7.53 · 17 dic 2026';
 /* Globos del menú: estrellas para la tienda y sobres sin abrir en el álbum */
 function homeBadges(){$('shopBdg').textContent='★ '+balance();const a=$('albBdg');a.hidden=!(ALB.packs>0);a.textContent=String(ALB.packs);}
 function renderHome(){$('ver').textContent='Versión '+VERSION;homeBadges();
@@ -2654,6 +2654,15 @@ function makePlayer(o){
   root.userData.P=P;return root;
 }
 function meLook(){const c=PEINADOS[CFG.cut]||PEINADOS.normal,b=BARBAS[CFG.beard]||BARBAS.no,t=TATS[CFG.tat]||TATS.no;return{cut:c.c,beard:b.b,mus:b.m,tat:t.t,legTat:t.l};}
+/* 7.53: precarga. El diagnóstico de la 7.52 en el iPhone mostró que los 4 tirones (hasta 0,6 s) eran todos al empezar el primer
+   penal (save/intro y save/runup): es cuando el teléfono prepara por primera vez los dibujos (sombreadores) y sube las texturas de
+   lo que aparece. Ahora se preparan todos apenas se arman los jugadores y el estadio (también lo que está escondido), antes de jugar. */
+function glWarm(){if(!GL.ok||!GL.r||!GL.scene)return;const t0=performance.now(),hid=[];
+  GL.scene.traverse(o=>{if(o.visible===false){hid.push(o);o.visible=true;}});
+  try{for(const c of[GL.cam,GL.camK,GL.camI])if(c)GL.r.compile(GL.scene,c);
+    const seen=new Set();GL.scene.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];
+      for(const m of ms)for(const k of['map','normalMap','alphaMap','roughnessMap','emissiveMap','aoMap'])if(m[k]&&m[k].isTexture&&!seen.has(m[k])){seen.add(m[k]);try{GL.r.initTexture(m[k]);}catch(e){}}});}catch(e){}
+  for(const o of hid)o.visible=false;DIAG.warm=Math.round(performance.now()-t0);}
 function glBuildPlayers(){
   const sc=GL.scene;if(GL.duoAlt){const a=GL.duoAlt;for(const m of[a.s,a.k,a.s0,a.k0])sc.remove(m);GL.meS=a.s0;GL.rivK=a.k0;GL.duoAlt=null;}if(GL.rivPool){for(const m of GL.rivPool)sc.remove(m);GL.rivPool=null;}if(GL.usPool){for(const m of GL.usPool)sc.remove(m);GL.usPool=null;}for(const k of['meK','meS','rivS','rivK']){if(GL[k]){sc.remove(GL[k]);if(!GL[k].userData.real)disposeTree(GL[k]);}}
   if(GL.charGLB){const kit=KITS[CFG.kit],r=curRival(),me=meLook();
@@ -2769,7 +2778,7 @@ function glSync(dt){
   JK=1-Math.exp(-dt*(S.turn==='kick'?16:22));
   if(GL.adTex&&!reduce)GL.adTex.offset.x=(S.time*0.012)%1;
   const sk=CFG.stage;if(GL.adTex&&GL.adFont!==(G.fontsOk||0)){GL.adFont=G.fontsOk||0;drawAds(GL.adTex.image);GL.adTex.needsUpdate=true;}if(GL.stageKey!==sk){GL.stageKey=sk;glBuildStage();GL.pKey=null;}
-  const pk=[CFG.kit,CFG.pais,CFG.design,CFG.cut,CFG.beard,CFG.tat,CFG.glove,CFG.boots,CFG.name,CFG.num,G.fontsOk||0,curRival().code].join('|');if(GL.pKey!==pk){GL.pKey=pk;glBuildPlayers();}
+  const pk=[CFG.kit,CFG.pais,CFG.design,CFG.cut,CFG.beard,CFG.tat,CFG.glove,CFG.boots,CFG.name,CFG.num,G.fontsOk||0,curRival().code].join('|');if(GL.pKey!==pk){GL.pKey=pk;glBuildPlayers();glWarm();}
   if(!GL.ball)glBuildBall();
   {const bk=(CFG.ball||'clasico')+(CFG.ball==='pais'?CFG.pais:'');if(GL.ballKey!==bk){if(GL.ballKey!=null){GL.ball.material.map=ballTexture();GL.ball.material.needsUpdate=true;}GL.ballKey=bk;}}
   GL.kview=S.turn==='kick';GL.introOn=S.phase==='intro';
@@ -4839,7 +4848,7 @@ setInterval(()=>{if(!AC||AC.state!=='running'||document.hidden){DIAG.cw=0;return
   if(DIAG.cw){const w=now-DIAG.cw,d=(a-DIAG.ca)*1000;if(w-d>40)DIAG.cut=(DIAG.cut||0)+1;}DIAG.cw=now;DIAG.ca=a;},250);
 function diagNow(){
   const ios=(navigator.userAgent.match(/OS (\d+)_(\d+)/)||[]).slice(1).join('.'),q=['alta','media','baja'][GL.tier]||'-';
-  return`Diagnóstico técnico: versión ${VERSION} · último partido ${DIAG.dur?Math.round(DIAG.dur)+' s ('+DIAG.shots+' penales)':'-'} · audio atrasado ${DIAG.a} veces · pausas del sistema ${DIAG.st} · tirones de imagen ${DIAG.img} · ${DIAG.fps||'-'} cuadros/s · resolución ×${glPR().toFixed(2)} · calidad ${q}${GL.phoneCap?' (30 cuadros/s)':''} · partió en ${['alta','media','baja'][GL.tier0]||'-'}, bajó ${DIAG.baja||0} · dibujo ${DIAG.ms?DIAG.ms.toFixed(1):'-'} ms (máx ${DIAG.mx?Math.round(DIAG.mx):'-'})${DIAG.mxk?' · dibujo más lento en '+DIAG.mxk:''}${DIAG.hp?' · tirones por momento: '+Object.entries(DIAG.hp).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' ×'+v).join(', ')+(DIAG.hpk?' (el peor, '+Math.round(DIAG.hpx)+' ms, en '+DIAG.hpk+')':''):''} · núcleos ${navigator.hardwareConcurrency||'-'}${ios?' · iOS '+ios:''} · jugado ${DIAG.sec||0} s · repeticiones ${DIAG.rp||0} · movimiento reducido ${reduce?'sí':'no'}${AC?` · sonido ${AC.sampleRate} Hz, búfer ${Math.round((AC.baseLatency||0)*1000)}+${Math.round((AC.outputLatency||0)*1000)} ms, ${AC.state}, cortes ${DIAG.cut||0}`:''} · pantalla ${Math.round(W)}×${Math.round(H)} ×${window.devicePixelRatio||1}`;
+  return`Diagnóstico técnico: versión ${VERSION} · último partido ${DIAG.dur?Math.round(DIAG.dur)+' s ('+DIAG.shots+' penales)':'-'} · audio atrasado ${DIAG.a} veces · pausas del sistema ${DIAG.st} · tirones de imagen ${DIAG.img} · ${DIAG.fps||'-'} cuadros/s · resolución ×${glPR().toFixed(2)} · calidad ${q}${GL.phoneCap?' (30 cuadros/s)':''} · partió en ${['alta','media','baja'][GL.tier0]||'-'}, bajó ${DIAG.baja||0} · dibujo ${DIAG.ms?DIAG.ms.toFixed(1):'-'} ms (máx ${DIAG.mx?Math.round(DIAG.mx):'-'})${DIAG.warm!=null?' · precarga '+DIAG.warm+' ms':''}${DIAG.mxk?' · dibujo más lento en '+DIAG.mxk:''}${DIAG.hp?' · tirones por momento: '+Object.entries(DIAG.hp).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>k+' ×'+v).join(', ')+(DIAG.hpk?' (el peor, '+Math.round(DIAG.hpx)+' ms, en '+DIAG.hpk+')':''):''} · núcleos ${navigator.hardwareConcurrency||'-'}${ios?' · iOS '+ios:''} · jugado ${DIAG.sec||0} s · repeticiones ${DIAG.rp||0} · movimiento reducido ${reduce?'sí':'no'}${AC?` · sonido ${AC.sampleRate} Hz, búfer ${Math.round((AC.baseLatency||0)*1000)}+${Math.round((AC.outputLatency||0)*1000)} ms, ${AC.state}, cortes ${DIAG.cut||0}`:''} · pantalla ${Math.round(W)}×${Math.round(H)} ×${window.devicePixelRatio||1}`;
 }
 
 /* ---------- Bucle ---------- */
